@@ -153,6 +153,7 @@ pub struct RecordingJob {
     pub finished_at: Option<String>,
     pub output_path: Option<String>,
     pub file_exists: bool,
+    pub file_size_bytes: Option<u64>,
     pub message: String,
     pub process_id: Option<u32>,
 }

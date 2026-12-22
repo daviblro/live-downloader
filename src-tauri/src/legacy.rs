@@ -46,10 +46,7 @@ pub fn import_legacy_config(
             skipped += 1;
             continue;
         }
-        let name = Url::parse(url)
-            .ok()
-            .and_then(|parsed| parsed.host_str().map(str::to_owned))
-            .unwrap_or_else(|| "Imported stream".to_owned());
+        let name = stream_name_from_url(url).unwrap_or_else(|| "Imported stream".to_owned());
         match database.insert_target(&name, url) {
             Ok(_) => imported += 1,
             Err(error) if error.contains("already") => skipped += 1,
@@ -86,6 +83,22 @@ pub fn import_legacy_config(
     })
 }
 
+/// Suggests a readable name such as `northernlight` for a channel URL, falling
+/// back to the host when the path does not name a channel. Kept in step with
+/// `suggestStreamName` in `src/shared/lib/streamUrl.ts`.
+fn stream_name_from_url(value: &str) -> Option<String> {
+    let url = Url::parse(value).ok()?;
+    let host = url.host_str()?;
+    let channel = url.path_segments().and_then(|segments| {
+        segments
+            .map(|segment| segment.trim_start_matches('@'))
+            .find(|segment| !segment.is_empty() && !matches!(*segment, "c" | "channel" | "user"))
+            .filter(|segment| !matches!(*segment, "live" | "watch" | "videos" | "embed"))
+            .map(str::to_owned)
+    });
+    Some(channel.unwrap_or_else(|| host.trim_start_matches("www.").to_owned()))
+}
+
 pub fn is_http_url(value: &str) -> bool {
     Url::parse(value)
         .map(|url| matches!(url.scheme(), "http" | "https") && url.host_str().is_some())
@@ -101,7 +114,21 @@ fn looks_like_legacy_config(path: &Path) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::is_http_url;
+    use super::{is_http_url, stream_name_from_url};
+
+    #[test]
+    fn names_imported_streams_after_their_channel() {
+        for (url, name) in [
+            ("https://www.twitch.tv/northernlight", "northernlight"),
+            ("https://www.youtube.com/@retrorumble/live", "retrorumble"),
+            ("https://www.youtube.com/channel/UC123/live", "UC123"),
+            ("https://www.youtube.com/watch?v=abc", "youtube.com"),
+            ("https://example.com/live", "example.com"),
+            ("https://example.com", "example.com"),
+        ] {
+            assert_eq!(stream_name_from_url(url).as_deref(), Some(name), "{url}");
+        }
+    }
 
     #[test]
     fn accepts_absolute_http_urls_only() {

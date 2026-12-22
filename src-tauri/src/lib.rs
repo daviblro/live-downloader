@@ -15,7 +15,7 @@ use std::{
     },
 };
 
-use app::{build_tray, show_main_window, AppState};
+use app::{build_tray, notify_hidden_to_tray, show_main_window, AppState};
 use monitoring::RecordingEngine;
 use persistence::Database;
 use tauri::{Manager, WindowEvent};
@@ -39,6 +39,7 @@ pub fn run() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec!["--background"]),
         ))
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
@@ -83,12 +84,14 @@ pub fn run() {
             commands::monitoring::check_target_now,
             commands::monitoring::stop_recording,
             commands::settings::update_settings,
+            commands::settings::pick_path,
             commands::twitch::twitch_status,
             commands::twitch::start_twitch_connect,
             commands::twitch::poll_twitch_connect,
             commands::twitch::disconnect_twitch,
             commands::recordings::list_history,
             commands::recordings::clear_history,
+            commands::recordings::active_recording_size,
             commands::legacy::import_legacy,
             commands::recordings::open_download_directory,
             commands::recordings::reveal_recording,
@@ -101,6 +104,7 @@ pub fn run() {
                 if !state.is_quitting.load(Ordering::Relaxed) {
                     api.prevent_close();
                     let _ = window.hide();
+                    notify_hidden_to_tray(window.app_handle());
                 }
             }
         });

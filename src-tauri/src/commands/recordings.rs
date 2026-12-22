@@ -23,6 +23,15 @@ pub async fn list_history(
         .list_jobs_page(limit.unwrap_or(50).clamp(1, 200), offset.unwrap_or(0))
 }
 
+/// Size of the file an active recording is writing, for the live inspector.
+#[tauri::command]
+pub async fn active_recording_size(
+    job_id: String,
+    state: State<'_, AppState>,
+) -> Result<Option<u64>, String> {
+    Ok(state.engine.active_output_size(&job_id))
+}
+
 #[tauri::command]
 pub async fn clear_history(state: State<'_, AppState>) -> Result<usize, String> {
     state.database.clear_history()

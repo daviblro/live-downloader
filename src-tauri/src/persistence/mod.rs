@@ -29,6 +29,46 @@ fn map_target(row: &rusqlite::Row<'_>) -> rusqlite::Result<WatchTarget> {
     })
 }
 
+fn map_job(row: &rusqlite::Row<'_>) -> rusqlite::Result<RecordingJob> {
+    let output_path: Option<String> = row.get(7)?;
+    let file_size_bytes = output_path
+        .as_deref()
+        .and_then(|path| std::fs::metadata(path).ok())
+        .filter(|metadata| metadata.is_file())
+        .map(|metadata| metadata.len());
+    Ok(RecordingJob {
+        id: row.get(0)?,
+        target_id: row.get(1)?,
+        target_name: row.get(2)?,
+        target_avatar_url: row.get(3)?,
+        state: row.get(4)?,
+        started_at: row.get(5)?,
+        finished_at: row.get(6)?,
+        file_exists: file_size_bytes.is_some(),
+        file_size_bytes,
+        output_path,
+        message: row.get(8)?,
+        process_id: row.get::<_, Option<i64>>(9)?.map(|value| value as u32),
+    })
+}
+
+/// Marks things that should happen only once per installation.
+pub enum Marker {
+    /// Holds the path of the legacy config that was already imported.
+    LegacyImport,
+    /// Set after explaining that closing the window keeps the app in the tray.
+    TrayNotice,
+}
+
+impl Marker {
+    const fn key(&self) -> &'static str {
+        match self {
+            Self::LegacyImport => "legacy_import",
+            Self::TrayNotice => "tray_notice",
+        }
+    }
+}
+
 impl Database {
     pub fn open(path: &Path) -> Result<Self, String> {
         if let Some(parent) = path.parent() {
@@ -79,6 +119,36 @@ impl Database {
                 "INSERT INTO settings (key, value, updated_at) VALUES ('app_settings', ?1, ?2)
                  ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
                 params![json, format_time(now())],
+            )
+            .map_err(|error| error.to_string())?;
+        Ok(())
+    }
+
+    pub fn marker(&self, marker: Marker) -> Result<Option<String>, String> {
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| "Database lock poisoned".to_owned())?;
+        connection
+            .query_row(
+                "SELECT value FROM settings WHERE key = ?1",
+                params![marker.key()],
+                |row| row.get(0),
+            )
+            .optional()
+            .map_err(|error| error.to_string())
+    }
+
+    pub fn set_marker(&self, marker: Marker, value: &str) -> Result<(), String> {
+        let connection = self
+            .connection
+            .lock()
+            .map_err(|_| "Database lock poisoned".to_owned())?;
+        connection
+            .execute(
+                "INSERT INTO settings (key, value, updated_at) VALUES (?1, ?2, ?3)
+                 ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at",
+                params![marker.key(), value, format_time(now())],
             )
             .map_err(|error| error.to_string())?;
         Ok(())
@@ -321,24 +391,7 @@ impl Database {
                  FROM recording_jobs jobs JOIN watch_targets targets ON targets.id = jobs.target_id
                  WHERE jobs.id = ?1",
                 params![id],
-                |row| {
-                    let output_path: Option<String> = row.get(7)?;
-                    Ok(RecordingJob {
-                        id: row.get(0)?,
-                        target_id: row.get(1)?,
-                        target_name: row.get(2)?,
-                        target_avatar_url: row.get(3)?,
-                        state: row.get(4)?,
-                        started_at: row.get(5)?,
-                        finished_at: row.get(6)?,
-                        file_exists: output_path
-                            .as_deref()
-                            .is_some_and(|path| Path::new(path).is_file()),
-                        output_path,
-                        message: row.get(8)?,
-                        process_id: row.get::<_, Option<i64>>(9)?.map(|value| value as u32),
-                    })
-                },
+                map_job,
             )
             .optional()
             .map_err(|error| error.to_string())
@@ -362,24 +415,7 @@ impl Database {
             )
             .map_err(|error| error.to_string())?;
         let rows = statement
-            .query_map(params![limit as i64, offset as i64], |row| {
-                let output_path: Option<String> = row.get(7)?;
-                Ok(RecordingJob {
-                    id: row.get(0)?,
-                    target_id: row.get(1)?,
-                    target_name: row.get(2)?,
-                    target_avatar_url: row.get(3)?,
-                    state: row.get(4)?,
-                    started_at: row.get(5)?,
-                    finished_at: row.get(6)?,
-                    file_exists: output_path
-                        .as_deref()
-                        .is_some_and(|path| Path::new(path).is_file()),
-                    output_path,
-                    message: row.get(8)?,
-                    process_id: row.get::<_, Option<i64>>(9)?.map(|value| value as u32),
-                })
-            })
+            .query_map(params![limit as i64, offset as i64], map_job)
             .map_err(|error| error.to_string())?;
         rows.collect::<Result<Vec<_>, _>>()
             .map_err(|error| error.to_string())
@@ -499,13 +535,40 @@ impl Database {
 
 #[cfg(test)]
 mod tests {
-    use super::Database;
+    use super::{Database, Marker};
     use crate::domain::{Locale, RecordingState};
 
     fn cleanup_database(path: &std::path::Path) {
         let _ = std::fs::remove_file(path);
         let _ = std::fs::remove_file(path.with_extension("db-shm"));
         let _ = std::fs::remove_file(path.with_extension("db-wal"));
+    }
+
+    #[test]
+    fn remembers_markers_without_touching_the_settings() {
+        let path = std::env::temp_dir().join(format!(
+            "live-downloader-marker-{}.db",
+            uuid::Uuid::new_v4()
+        ));
+        let database = Database::open(&path).expect("database should open");
+        let settings = database.settings().expect("default settings");
+
+        assert_eq!(database.marker(Marker::LegacyImport).unwrap(), None);
+        database
+            .set_marker(Marker::LegacyImport, "C:\\old\\config.json")
+            .expect("marker should save");
+
+        assert_eq!(
+            database.marker(Marker::LegacyImport).unwrap().as_deref(),
+            Some("C:\\old\\config.json")
+        );
+        assert_eq!(database.marker(Marker::TrayNotice).unwrap(), None);
+        assert_eq!(
+            database.settings().unwrap().download_directory,
+            settings.download_directory
+        );
+        drop(database);
+        cleanup_database(&path);
     }
 
     #[test]

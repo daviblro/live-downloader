@@ -7,7 +7,21 @@ import type { Translation } from "./types";
 export const translations: Record<Locale, Translation> = { en: english, "pt-BR": portugueseBrazil };
 
 export function localizeRuntimeText(value: string, translation: Translation): string {
-  return translation.runtime[value] ?? translation.states[value] ?? value;
+  const exact = translation.runtime[value] ?? translation.states[value];
+  if (exact) return exact;
+  // yt-dlp prefixes its own messages with "ERROR:", which adds nothing here.
+  const text = value.replace(/(^|: )ERROR:\s*/, "$1");
+  for (const [prefix, localized] of Object.entries(translation.runtimePrefixes))
+    if (text.startsWith(prefix)) return localized + text.slice(prefix.length);
+  return text;
+}
+
+/** Readable, localized text for anything thrown by a command. */
+export function errorText(reason: unknown, translation: Translation): string {
+  return localizeRuntimeText(
+    reason instanceof Error ? reason.message : String(reason),
+    translation,
+  );
 }
 
 interface I18nValue {

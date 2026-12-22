@@ -3,10 +3,89 @@ use std::sync::atomic::Ordering;
 use tauri::{
     menu::{Menu, MenuItem, PredefinedMenuItem},
     tray::{MouseButton, TrayIconBuilder, TrayIconEvent},
-    Manager,
+    Manager, Wry,
 };
+use tauri_plugin_notification::NotificationExt;
 
-use crate::{app::AppState, platform::shell::open_directory};
+use crate::{app::AppState, domain::Locale, persistence::Marker, platform::shell::open_directory};
+
+struct TrayText {
+    show: &'static str,
+    pause: &'static str,
+    resume: &'static str,
+    downloads: &'static str,
+    quit: &'static str,
+    hidden_title: &'static str,
+    hidden_body: &'static str,
+}
+
+const fn tray_text(locale: Locale) -> TrayText {
+    match locale {
+        Locale::English => TrayText {
+            show: "Open Live Downloader",
+            pause: "Pause monitoring and stop recordings",
+            resume: "Resume monitoring",
+            downloads: "Open downloads",
+            quit: "Exit Live Downloader",
+            hidden_title: "Live Downloader is still running",
+            hidden_body: "It keeps monitoring and recording from the system tray. To stop it, right-click the tray icon and choose Exit.",
+        },
+        Locale::PortugueseBrazil => TrayText {
+            show: "Abrir o Live Downloader",
+            pause: "Pausar monitoramento e parar gravações",
+            resume: "Retomar monitoramento",
+            downloads: "Abrir downloads",
+            quit: "Sair do Live Downloader",
+            hidden_title: "O Live Downloader continua em execução",
+            hidden_body: "Ele continua monitorando e gravando na bandeja do sistema. Para encerrar, clique com o botão direito no ícone da bandeja e escolha Sair.",
+        },
+    }
+}
+
+/// Menu items kept so their labels can follow the language setting.
+struct TrayMenu {
+    show: MenuItem<Wry>,
+    pause: MenuItem<Wry>,
+    resume: MenuItem<Wry>,
+    downloads: MenuItem<Wry>,
+    quit: MenuItem<Wry>,
+}
+
+pub fn localize_tray(app: &tauri::AppHandle, locale: Locale) {
+    let Some(menu) = app.try_state::<TrayMenu>() else {
+        return;
+    };
+    let text = tray_text(locale);
+    let _ = menu.show.set_text(text.show);
+    let _ = menu.pause.set_text(text.pause);
+    let _ = menu.resume.set_text(text.resume);
+    let _ = menu.downloads.set_text(text.downloads);
+    let _ = menu.quit.set_text(text.quit);
+}
+
+/// Explains, once, that closing the window does not stop the app. Respects the
+/// notification setting; if notifications are off it stays pending.
+pub fn notify_hidden_to_tray(app: &tauri::AppHandle) {
+    let state = app.state::<AppState>();
+    let Ok(settings) = state.database.settings() else {
+        return;
+    };
+    if !settings.notifications_enabled
+        || !matches!(state.database.marker(Marker::TrayNotice), Ok(None))
+    {
+        return;
+    }
+    let text = tray_text(settings.locale);
+    let shown = app
+        .notification()
+        .builder()
+        .title(text.hidden_title)
+        .body(text.hidden_body)
+        .show();
+    if shown.is_ok() {
+        let _ = state.database.set_marker(Marker::TrayNotice, "shown");
+    }
+}
 
 pub fn show_main_window(app: &tauri::AppHandle) {
     if let Some(window) = app.get_webview_window("main") {
@@ -21,16 +100,29 @@ pub fn build_tray(app: &tauri::App) -> tauri::Result<()> {
         .default_window_icon()
         .cloned()
         .ok_or_else(|| tauri::Error::AssetNotFound("application icon".into()))?;
-    let show = MenuItem::with_id(app, "show", "Show dashboard", true, None::<&str>)?;
-    let pause = MenuItem::with_id(app, "pause", "Pause all recordings", true, None::<&str>)?;
-    let resume = MenuItem::with_id(app, "resume", "Resume monitoring", true, None::<&str>)?;
-    let downloads = MenuItem::with_id(app, "downloads", "Open downloads", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Exit Live Downloader", true, None::<&str>)?;
+    let locale = app
+        .state::<AppState>()
+        .database
+        .settings()
+        .map_or(Locale::English, |settings| settings.locale);
+    let text = tray_text(locale);
+    let show = MenuItem::with_id(app, "show", text.show, true, None::<&str>)?;
+    let pause = MenuItem::with_id(app, "pause", text.pause, true, None::<&str>)?;
+    let resume = MenuItem::with_id(app, "resume", text.resume, true, None::<&str>)?;
+    let downloads = MenuItem::with_id(app, "downloads", text.downloads, true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", text.quit, true, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let menu = Menu::with_items(
         app,
         &[&show, &pause, &resume, &downloads, &separator, &quit],
     )?;
+    app.manage(TrayMenu {
+        show,
+        pause,
+        resume,
+        downloads,
+        quit,
+    });
 
     TrayIconBuilder::with_id("main-tray")
         .icon(icon)

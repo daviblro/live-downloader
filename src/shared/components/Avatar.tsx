@@ -24,7 +24,7 @@ export function Avatar({
   useEffect(() => setImageFailed(false), [imageUrl]);
   const style = { "--avatar": avatarColor(colorKey) } as CSSProperties;
   return (
-    <span className="avatar" style={style} aria-label={label}>
+    <span className="avatar" style={style} aria-hidden="true">
       {imageUrl && !imageFailed ? (
         <img src={imageUrl} alt="" onError={() => setImageFailed(true)} />
       ) : (

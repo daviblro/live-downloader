@@ -41,6 +41,7 @@ export interface RecordingJob {
   finishedAt: string | null;
   outputPath: string | null;
   fileExists: boolean;
+  fileSizeBytes: number | null;
   message: string;
   processId: number | null;
 }
@@ -105,3 +106,10 @@ export type UpdateProgress =
   | { event: "started"; contentLength: number | null }
   | { event: "progress"; chunkLength: number }
   | { event: "installing" };
+
+export interface LegacyImportResult {
+  imported: number;
+  skipped: number;
+}
+
+export type PathKind = "folder" | "executable";

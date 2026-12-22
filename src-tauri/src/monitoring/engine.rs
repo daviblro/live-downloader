@@ -244,6 +244,18 @@ impl RecordingEngine {
         Ok(())
     }
 
+    /// Bytes written so far by an active recording. `None` until a file exists.
+    pub fn active_output_size(&self, job_id: &str) -> Option<u64> {
+        let output = self
+            .runtime
+            .lock()
+            .ok()?
+            .active_jobs
+            .get(job_id)
+            .map(|job| job.output.clone())?;
+        output_size(&output.directory, &output.timestamp)
+    }
+
     pub fn cancel_target(&self, target_id: &str) {
         let tokens = self
             .runtime
@@ -1158,6 +1170,25 @@ async fn run_external_probe(
     }
 }
 
+/// Total size of the files a recording is writing. Video and audio can be
+/// separate files until yt-dlp merges them.
+fn output_size(directory: &Path, timestamp: &str) -> Option<u64> {
+    let marker = format!(" - {timestamp}.");
+    std::fs::read_dir(directory)
+        .ok()?
+        .filter_map(Result::ok)
+        .filter(|entry| {
+            entry
+                .file_name()
+                .to_str()
+                .is_some_and(|name| name.contains(&marker))
+        })
+        .filter_map(|entry| std::fs::metadata(entry.path()).ok())
+        .filter(|metadata| metadata.is_file())
+        .map(|metadata| metadata.len())
+        .reduce(|total, size| total + size)
+}
+
 /// Finds the file of a recording whose yt-dlp process ended without reporting
 /// a final path. A stopped recorder leaves a `.part` file behind; it is renamed
 /// so it shows up as a normal, playable recording.
@@ -1243,7 +1274,7 @@ mod tests {
     use std::path::{Path, PathBuf};
 
     use super::{
-        bundled_sidecar_directory_from, legacy_candidate_score, normalize_name,
+        bundled_sidecar_directory_from, legacy_candidate_score, normalize_name, output_size,
         recording_output_template, recording_timestamp_format, recover_partial_output,
         take_output_path_receipt, OutputCandidate,
     };
@@ -1317,6 +1348,7 @@ mod tests {
             started_at: "2026-07-13T21:42:15Z".to_owned(),
             finished_at: Some("2026-07-13T22:00:00Z".to_owned()),
             output_path: None,
+            file_size_bytes: None,
             file_exists: false,
             message: "Recording completed".to_owned(),
             process_id: None,
@@ -1339,6 +1371,28 @@ mod tests {
             std::env::temp_dir().join(format!("live-downloader-{label}-{}", uuid::Uuid::new_v4()));
         std::fs::create_dir_all(&directory).expect("temp directory should be created");
         directory
+    }
+
+    #[test]
+    fn active_output_size_adds_up_only_the_files_of_that_recording() {
+        let directory = temporary_directory("size");
+        let timestamp = "13-07-2026 22-42-15";
+        assert_eq!(output_size(&directory, timestamp), None);
+
+        std::fs::write(
+            directory.join(format!("a - {timestamp}.f1.mp4.part")),
+            [0; 30],
+        )
+        .unwrap();
+        std::fs::write(
+            directory.join(format!("a - {timestamp}.f2.m4a.part")),
+            [0; 12],
+        )
+        .unwrap();
+        std::fs::write(directory.join("a - 13-07-2026 22-42-16.mp4"), [0; 99]).unwrap();
+
+        assert_eq!(output_size(&directory, timestamp), Some(42));
+        std::fs::remove_dir_all(&directory).unwrap();
     }
 
     #[test]

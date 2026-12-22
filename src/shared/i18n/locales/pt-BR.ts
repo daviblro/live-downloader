@@ -10,11 +10,12 @@ export const portugueseBrazil: Translation = {
   },
   sidebar: {
     primaryNavigation: "Navegação principal",
-    diskHealth: "Saúde do disco",
-    good: "Boa",
-    libraryReady: "A biblioteca está pronta para gravações",
     recordingPath: "Pasta de gravações",
-    usedOfTotal: (used, total, percent) => `${used} usados de ${total} (${percent}%)`,
+    openRecordingPath: "Abrir a pasta de gravações",
+    diskSpace: "Espaço em disco",
+    diskLevels: { good: "Bom", low: "Acabando", blocked: "Insuficiente para gravar" },
+    diskUnknown: "O espaço em disco desta pasta não está disponível",
+    freeOfTotal: (free, total) => `${free} livres de ${total}`,
   },
   overview: {
     serviceReady: "O serviço de gravação está pronto",
@@ -24,7 +25,6 @@ export const portugueseBrazil: Translation = {
     importLegacyTitle: "Importar sua lista do PowerShell",
     importLegacyBody: "Encontramos um config.json legado neste espaço de trabalho.",
     activeRecordings: "Gravações ativas",
-    noActiveRecordings: "Não há gravações ativas. Inicie o monitoramento para começar.",
     nextGlobalCheck: (value) => `Próxima verificação global: ${value}`,
     pauseAll: "Pausar tudo",
     resume: "Retomar",
@@ -33,6 +33,14 @@ export const portugueseBrazil: Translation = {
     authorisedOnly: "Somente streams autorizadas",
     notScheduled: "Não agendado",
     starting: "Iniciando o Live Downloader…",
+    noRecordingsRunning:
+      "Nenhuma gravação no momento. Uma começa quando uma fonte monitorada entra ao vivo.",
+    noRecordingsPaused:
+      "O monitoramento está pausado. Retome-o para gravar quando uma fonte entrar ao vivo.",
+    startFailedTitle: "O Live Downloader não conseguiu carregar seus dados",
+    startFailedBody:
+      "Sua lista e suas gravações não foram alteradas. Tente novamente ou reinicie o aplicativo se o problema continuar.",
+    retry: "Tentar novamente",
   },
   common: {
     addStream: "Adicionar stream",
@@ -45,10 +53,6 @@ export const portugueseBrazil: Translation = {
     saveChanges: "Salvar alterações",
     saving: "Salvando…",
     saved: "Salvo",
-    pause: "Pausar",
-    resume: "Retomar",
-    remove: "Remover",
-    switchView: "Alternar visualização",
     checkNow: (name) => `Verificar ${name} agora`,
     editSource: (name) => `Editar ${name}`,
     pauseSource: (name) => `Pausar ${name}`,
@@ -60,25 +64,35 @@ export const portugueseBrazil: Translation = {
     description: "Monitore, pause e verifique todas as fontes em um só lugar.",
     filterPlaceholder: "Filtre por fonte, URL ou estado",
     sources: (count) => `${count} fonte${count === 1 ? "" : "s"}`,
+    matching: (shown, total) => `${shown} de ${total} fontes`,
+    noMatchesTitle: (filter) => `Nenhuma fonte corresponde a “${filter}”.`,
+    noMatchesDescription: "Tente outro nome, URL ou estado.",
+    clearFilter: "Limpar filtro",
   },
   history: {
     title: "Histórico de gravações",
     description: "Tentativas recentes concluídas, canceladas e com falha.",
     started: "Início",
-    details: "Detalhes",
     file: "Arquivo",
     revealFile: "Mostrar arquivo",
     noFileYet: "Ainda não há arquivo",
     fileDeleted: "Arquivo excluído",
     clearHistory: "Limpar histórico",
-    clearConfirmation:
-      "Limpar todo o histórico concluído, cancelado e com falha? As gravações ativas serão mantidas.",
     emptyTitle: "Ainda não há histórico de gravações.",
     emptyDescription: "Gravações concluídas, canceladas e com falha aparecerão aqui.",
     pagination: "Páginas do histórico",
     page: (current, total) => `Página ${current} de ${total}`,
     previousPage: "Página anterior",
     nextPage: "Próxima página",
+    noFile: "Sem arquivo",
+    result: "Resultado",
+    duration: (value) => `Duração ${value}`,
+    loading: "Carregando o histórico de gravações…",
+    searchPlaceholder: "Pesquise por fonte, arquivo ou resultado",
+    noMatchesTitle: (query) => `Nenhuma gravação corresponde a “${query}”.`,
+    clearSearch: "Limpar pesquisa",
+    showingLatest: (count) => `Mostrando as ${count} gravações mais recentes.`,
+    loadOlder: "Carregar mais antigas",
   },
   help: {
     title: "Ajuda",
@@ -109,18 +123,15 @@ export const portugueseBrazil: Translation = {
     dark: "Escuro",
     light: "Claro",
     notifications: "Notificações",
-    notificationsDescription: "Avise quando uma gravação iniciar, terminar ou precisar de atenção.",
     recordingLibrary: "Biblioteca de gravações",
     downloadDirectory: "Pasta de downloads",
     monitoring: "Monitoramento",
     checkEvery: "Verificar cada fonte a cada",
-    seconds: "segundos",
     concurrentRecordings: "Gravações simultâneas",
     slots: "vagas",
     windowsStartup: "Inicialização do Windows",
     startWithWindows: "Iniciar com o Windows",
     startWithWindowsDescription: "Inicie o Live Downloader ao entrar no Windows.",
-    savedLocally: "As configurações foram salvas localmente.",
     twitch: "Conexão com a Twitch",
     twitchDescription:
       "Opcional. Conecte a Twitch para buscar as fotos de perfil dos canais ao adicionar streams da Twitch. A gravação funciona sem essa conexão.",
@@ -132,6 +143,14 @@ export const portugueseBrazil: Translation = {
     waitingForTwitch: "Aguardando aprovação na Twitch…",
     activationCode: "Código de ativação",
     twitchExpired: "O código de ativação da Twitch expirou. Tente novamente.",
+    notificationsDescription: "Avise quando uma gravação iniciar, terminar ou falhar.",
+    minutes: "minutos",
+    browse: "Procurar…",
+    ytdlpPath: "Programa yt-dlp",
+    ytdlpBundled: "Incluído no aplicativo",
+    ytdlpDescription: "Deixe em branco para usar a versão incluída.",
+    saveFailed: (message) => `Suas configurações não foram salvas. ${message}`,
+    unsaved: "Você tem alterações não salvas.",
   },
   dialog: {
     title: "Adicionar stream",
@@ -143,22 +162,57 @@ export const portugueseBrazil: Translation = {
     sourceNamePlaceholder: "ex.: Northernlight",
     streamUrl: "URL da stream",
     adding: "Adicionando…",
+    invalidUrl: "Digite um endereço da web, como https://www.twitch.tv/exemplo.",
+    nameRequired: "Dê um nome à fonte.",
   },
   inspector: {
     selectSource: "Selecione uma fonte para inspecionar a atividade de gravação.",
-    recordingActivity: "Atividade de gravação",
-    active: "Ativa",
-    healthyRecordingActivity: "Atividade de gravação saudável",
-    healthySignal: "Sinal saudável",
-    monitorStandingBy: "O monitor está aguardando",
     currentFile: "Arquivo atual",
-    preparingFile: "Preparando o arquivo de gravação",
     process: "Processo",
-    noActiveProcess: "Nenhum processo ativo",
     status: "Status",
-    pauseMonitoring: "Pausar monitoramento",
     stopRecording: "Parar gravação",
     openRecordingFolder: "Abrir pasta de gravações",
+    elapsed: "Gravando há",
+    recordedSize: "Gravado até agora",
+    waitingForData: "Aguardando os primeiros dados",
+    checkNow: "Verificar agora",
+    pauseSource: "Pausar fonte",
+    resumeSource: "Retomar fonte",
+    editSource: "Editar fonte",
+    stopHint:
+      "Parar ignora o restante desta transmissão. Pausar também interrompe as próximas verificações.",
+    sourcePaused: "Esta fonte está pausada e não está sendo verificada.",
+    monitoringPaused: "O monitoramento está pausado, então esta fonte não está sendo verificada.",
+    noRecordingYet: "Nenhuma ainda",
+  },
+  confirm: {
+    discardTitle: "Descartar alterações não salvas?",
+    discardBody: "As configurações que você alterou não foram salvas.",
+    discard: "Descartar alterações",
+    keepEditing: "Continuar editando",
+    pauseAllTitle: "Pausar o monitoramento?",
+    pauseAllBody: (count) =>
+      count === 1
+        ? "1 gravação está em andamento. Pausar vai interrompê-la e manter o que já foi gravado."
+        : `${count} gravações estão em andamento. Pausar vai interrompê-las e manter o que já foi gravado.`,
+    pauseAndStop: "Pausar e parar",
+    pauseSourceTitle: (name) => `Pausar ${name}?`,
+    pauseSourceBody:
+      "Ela está gravando agora. Pausar interrompe a gravação e mantém o que já foi gravado.",
+    removeTitle: (name) => `Remover ${name}?`,
+    removeBody: "Ela deixará de ser monitorada. As gravações e o histórico serão mantidos.",
+    removeRecordingBody:
+      "Ela está gravando agora. Remover interrompe a gravação. As gravações e o histórico serão mantidos.",
+    remove: "Remover",
+    clearHistoryTitle: "Limpar o histórico de gravações?",
+    clearHistoryBody:
+      "Isso remove da lista todos os itens finalizados e não pode ser desfeito. Os arquivos gravados e as gravações ativas serão mantidos.",
+    updateTitle: "Atualizar agora?",
+    updateBody: (count) =>
+      count === 1
+        ? "1 gravação está em andamento. A atualização vai interrompê-la e manter o que já foi gravado."
+        : `${count} gravações estão em andamento. A atualização vai interrompê-las e manter o que já foi gravado.`,
+    update: "Parar e atualizar",
   },
   table: {
     emptyTitle: "Sua lista de monitoramento está vazia.",
@@ -179,33 +233,29 @@ export const portugueseBrazil: Translation = {
       percent === null ? "Baixando a atualização…" : `Baixando a atualização… ${percent}%`,
     installing: "Instalando a atualização. O Live Downloader será reiniciado em instantes.",
     failed: (message) => `Não foi possível instalar a atualização: ${message}`,
-    recordingsActiveConfirmation: (count) =>
-      count === 1
-        ? "1 gravação está em andamento. A atualização vai interrompê-la e manter o que já foi gravado. Atualizar agora?"
-        : `${count} gravações estão em andamento. A atualização vai interrompê-las e manter o que já foi gravado. Atualizar agora?`,
   },
   toast: {
     notifications: "Notificações",
     close: "Fechar notificação",
     settingsSaved: "Configurações salvas.",
-    downloadsOpened: "Pasta de downloads aberta.",
-    legacyImported: "Lista de monitoramento legada importada.",
-    monitoringPaused: "Monitoramento pausado e as gravações ativas estão sendo interrompidas.",
     monitoringResumed: "Monitoramento retomado.",
     checking: (name) => `Verificando ${name} agora.`,
     recordingStopping: "A gravação está sendo interrompida.",
-    recordingStopped: "Gravação interrompida na prévia.",
     recordingStartedFor: (name) => `${name} está ao vivo. Gravação iniciada.`,
     recordingFinishedFor: (name) => `${name}: gravação concluída.`,
     recordingFailedFor: (name) =>
       `${name}: a gravação parou inesperadamente. A stream será verificada novamente.`,
     historyCleared: "Histórico de gravações limpo.",
     removed: (name) => `${name} removida.`,
-    removeConfirmation: (name) =>
-      `Remover ${name} da lista de monitoramento? O histórico de gravações será mantido.`,
-    removeRecordingConfirmation: (name) =>
-      `${name} está gravando agora. Interromper a gravação e remover da lista de monitoramento?`,
     updated: (name) => `${name} atualizada.`,
+    monitoringPaused: "Monitoramento pausado.",
+    monitoringPausedStopping:
+      "Monitoramento pausado. As gravações ativas estão sendo interrompidas.",
+    legacyImported: (imported, skipped) =>
+      `${imported} stream${imported === 1 ? " importada" : "s importadas"}${skipped ? `, ${skipped} ${skipped === 1 ? "ignorada" : "ignoradas"}` : ""}.`,
+    added: (name) => `${name} adicionada. Verificando agora.`,
+    addedWhilePaused: (name) =>
+      `${name} adicionada. Retome o monitoramento para começar a verificá-la.`,
   },
   states: {
     Recording: "Gravando",
@@ -218,7 +268,7 @@ export const portugueseBrazil: Translation = {
     Failed: "Falhou",
     Cancelled: "Cancelada",
     Interrupted: "Interrompida",
-    Disabled: "Desativada",
+    Disabled: "Pausada",
   },
   runtime: {
     "Managed yt-dlp + FFmpeg sidecars": "yt-dlp + FFmpeg gerenciados",
@@ -243,5 +293,61 @@ export const portugueseBrazil: Translation = {
       "Gravação interrompida pelo usuário; aguardando a próxima transmissão",
     "Less than 1 GB is free on the recording drive; free up space to resume recording":
       "Há menos de 1 GB livre na unidade de gravação; libere espaço para voltar a gravar",
+    "yt-dlp process ended": "O processo do yt-dlp foi encerrado",
+    "yt-dlp output stream ended unexpectedly": "A saída do yt-dlp terminou inesperadamente",
+    "yt-dlp did not return a process id": "O yt-dlp não informou o ID do processo",
+    "yt-dlp could not check the stream (no diagnostic output)":
+      "O yt-dlp não conseguiu verificar a stream (sem diagnóstico)",
+    "The stream URL must be an absolute HTTP or HTTPS URL.":
+      "A URL da stream deve ser um endereço HTTP ou HTTPS completo.",
+    "That stream no longer exists.": "Essa stream não existe mais.",
+    "Enable the stream before checking it.": "Retome a fonte antes de verificá-la.",
+    "That recording is no longer active.": "Essa gravação não está mais ativa.",
+    "That recording no longer exists.": "Essa gravação não existe mais.",
+    "The recording file has not been located yet.":
+      "O arquivo da gravação ainda não foi localizado.",
+    "The recording file has been deleted.": "O arquivo da gravação foi excluído.",
+    "That stream URL is already in the watch list.": "Essa URL já está na lista de monitoramento.",
+    "Give the stream a short, recognizable name.":
+      "Dê à stream um nome curto e fácil de reconhecer.",
+    "Enter an absolute HTTP or HTTPS stream URL.": "Digite uma URL HTTP ou HTTPS completa.",
+    "Provide a name and an absolute HTTP or HTTPS stream URL.":
+      "Informe um nome e uma URL HTTP ou HTTPS completa.",
+    "Choose a download directory.": "Escolha uma pasta de downloads.",
+    "Check the streams every 30 to 86400 seconds.":
+      "Verifique as streams a cada 0,5 a 1440 minutos.",
+    "Allow between 1 and 16 concurrent recordings.": "Permita de 1 a 16 gravações simultâneas.",
+    "No legacy config.json was found in the current or parent folder.":
+      "Nenhum config.json legado foi encontrado na pasta atual ou na pasta superior.",
+    "In-app updates are not available in this build.":
+      "As atualizações pelo aplicativo não estão disponíveis nesta versão.",
+    "Live Downloader is already up to date.": "O Live Downloader já está atualizado.",
+    "Twitch is not connected.": "A Twitch não está conectada.",
+  },
+  runtimePrefixes: {
+    "yt-dlp could not check the stream:": "O yt-dlp não conseguiu verificar a stream:",
+    "yt-dlp exited with code": "O yt-dlp foi encerrado com o código",
+    "yt-dlp could not be monitored:": "Não foi possível acompanhar o yt-dlp:",
+    "yt-dlp error:": "Erro do yt-dlp:",
+    "Managed yt-dlp sidecar is unavailable:": "O yt-dlp incluído não está disponível:",
+    "Could not run managed yt-dlp:": "Não foi possível executar o yt-dlp incluído:",
+    "Could not start managed yt-dlp:": "Não foi possível iniciar o yt-dlp incluído:",
+    "Could not run the configured yt-dlp executable:":
+      "Não foi possível executar o yt-dlp configurado:",
+    "Could not start the configured yt-dlp executable:":
+      "Não foi possível iniciar o yt-dlp configurado:",
+    "The configured yt-dlp executable was not found at":
+      "O yt-dlp configurado não foi encontrado em",
+    "Could not create the download directory:": "Não foi possível criar a pasta de downloads:",
+    "Could not open the download directory:": "Não foi possível abrir a pasta de downloads:",
+    "Could not inspect the download directory:": "Não foi possível ler a pasta de downloads:",
+    "Could not reveal the recording:": "Não foi possível mostrar a gravação:",
+    "Could not read the legacy config:": "Não foi possível ler a configuração legada:",
+    "Could not prepare the updater:": "Não foi possível preparar a atualização:",
+    "Could not check for updates:": "Não foi possível procurar atualizações:",
+    "Could not download the update:": "Não foi possível baixar a atualização:",
+    "Could not install the update:": "Não foi possível instalar a atualização:",
+    "Could not reach Twitch:": "Não foi possível acessar a Twitch:",
+    "Twitch returned": "A Twitch retornou",
   },
 };

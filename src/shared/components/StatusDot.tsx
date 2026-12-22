@@ -10,6 +10,7 @@ const stateClass: Record<string, string> = {
   Completed: "completed",
   Failed: "attention",
   Cancelled: "muted",
+  Interrupted: "muted",
   Disabled: "muted",
 };
 
@@ -17,7 +18,7 @@ export function StatusDot({ state, compact = false }: { state: string; compact?:
   const { translation: t } = useI18n();
   return (
     <span className={`status ${stateClass[state] ?? "muted"} ${compact ? "compact" : ""}`}>
-      <i />
+      <i aria-hidden="true" />
       {!compact && (t.states[state] ?? state)}
     </span>
   );

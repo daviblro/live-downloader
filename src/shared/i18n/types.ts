@@ -1,4 +1,5 @@
 import type { Locale } from "../contracts";
+import type { DiskLevel } from "../lib/disk";
 
 export const localeOptions: ReadonlyArray<{ value: Locale; nativeName: string }> = [
   { value: "en", nativeName: "English" },
@@ -7,10 +8,15 @@ export const localeOptions: ReadonlyArray<{ value: Locale; nativeName: string }>
 
 export interface Translation {
   nav: Record<"overview" | "watchList" | "history" | "settings" | "help", string>;
-  sidebar: Record<
-    "primaryNavigation" | "diskHealth" | "good" | "libraryReady" | "recordingPath",
-    string
-  > & { usedOfTotal: (used: string, total: string, percent: number) => string };
+  sidebar: {
+    primaryNavigation: string;
+    recordingPath: string;
+    openRecordingPath: string;
+    diskSpace: string;
+    diskLevels: Record<DiskLevel, string>;
+    diskUnknown: string;
+    freeOfTotal: (free: string, total: string) => string;
+  };
   overview: {
     serviceReady: string;
     monitoringPaused: string;
@@ -19,7 +25,6 @@ export interface Translation {
     importLegacyTitle: string;
     importLegacyBody: string;
     activeRecordings: string;
-    noActiveRecordings: string;
     nextGlobalCheck: (value: string) => string;
     pauseAll: string;
     resume: string;
@@ -28,6 +33,11 @@ export interface Translation {
     authorisedOnly: string;
     notScheduled: string;
     starting: string;
+    noRecordingsRunning: string;
+    noRecordingsPaused: string;
+    startFailedTitle: string;
+    startFailedBody: string;
+    retry: string;
   };
   common: {
     addStream: string;
@@ -40,10 +50,6 @@ export interface Translation {
     saveChanges: string;
     saving: string;
     saved: string;
-    pause: string;
-    resume: string;
-    remove: string;
-    switchView: string;
     checkNow: (name: string) => string;
     editSource: (name: string) => string;
     pauseSource: (name: string) => string;
@@ -55,24 +61,35 @@ export interface Translation {
     description: string;
     filterPlaceholder: string;
     sources: (count: number) => string;
+    matching: (shown: number, total: number) => string;
+    noMatchesTitle: (filter: string) => string;
+    noMatchesDescription: string;
+    clearFilter: string;
   };
   history: {
     title: string;
     description: string;
     started: string;
-    details: string;
     file: string;
     revealFile: string;
     noFileYet: string;
     fileDeleted: string;
     clearHistory: string;
-    clearConfirmation: string;
     emptyTitle: string;
     emptyDescription: string;
     pagination: string;
     page: (current: number, total: number) => string;
     previousPage: string;
     nextPage: string;
+    noFile: string;
+    result: string;
+    duration: (value: string) => string;
+    loading: string;
+    searchPlaceholder: string;
+    noMatchesTitle: (query: string) => string;
+    clearSearch: string;
+    showingLatest: (count: number) => string;
+    loadOlder: string;
   };
   help: {
     title: string;
@@ -97,18 +114,15 @@ export interface Translation {
     dark: string;
     light: string;
     notifications: string;
-    notificationsDescription: string;
     recordingLibrary: string;
     downloadDirectory: string;
     monitoring: string;
     checkEvery: string;
-    seconds: string;
     concurrentRecordings: string;
     slots: string;
     windowsStartup: string;
     startWithWindows: string;
     startWithWindowsDescription: string;
-    savedLocally: string;
     twitch: string;
     twitchDescription: string;
     twitchConnectedAs: (login: string) => string;
@@ -119,6 +133,14 @@ export interface Translation {
     waitingForTwitch: string;
     activationCode: string;
     twitchExpired: string;
+    notificationsDescription: string;
+    minutes: string;
+    browse: string;
+    ytdlpPath: string;
+    ytdlpBundled: string;
+    ytdlpDescription: string;
+    saveFailed: (message: string) => string;
+    unsaved: string;
   };
   dialog: {
     title: string;
@@ -130,22 +152,47 @@ export interface Translation {
     sourceNamePlaceholder: string;
     streamUrl: string;
     adding: string;
+    invalidUrl: string;
+    nameRequired: string;
   };
   inspector: {
     selectSource: string;
-    recordingActivity: string;
-    active: string;
-    healthyRecordingActivity: string;
-    healthySignal: string;
-    monitorStandingBy: string;
     currentFile: string;
-    preparingFile: string;
     process: string;
-    noActiveProcess: string;
     status: string;
-    pauseMonitoring: string;
     stopRecording: string;
     openRecordingFolder: string;
+    elapsed: string;
+    recordedSize: string;
+    waitingForData: string;
+    checkNow: string;
+    pauseSource: string;
+    resumeSource: string;
+    editSource: string;
+    stopHint: string;
+    sourcePaused: string;
+    monitoringPaused: string;
+    noRecordingYet: string;
+  };
+  confirm: {
+    discardTitle: string;
+    discardBody: string;
+    discard: string;
+    keepEditing: string;
+    pauseAllTitle: string;
+    pauseAllBody: (count: number) => string;
+    pauseAndStop: string;
+    pauseSourceTitle: (name: string) => string;
+    pauseSourceBody: string;
+    removeTitle: (name: string) => string;
+    removeBody: string;
+    removeRecordingBody: string;
+    remove: string;
+    clearHistoryTitle: string;
+    clearHistoryBody: string;
+    updateTitle: string;
+    updateBody: (count: number) => string;
+    update: string;
   };
   table: {
     emptyTitle: string;
@@ -164,28 +211,29 @@ export interface Translation {
     downloading: (percent: number | null) => string;
     installing: string;
     failed: (message: string) => string;
-    recordingsActiveConfirmation: (count: number) => string;
   };
   toast: {
     notifications: string;
     close: string;
     settingsSaved: string;
-    downloadsOpened: string;
-    legacyImported: string;
-    monitoringPaused: string;
     monitoringResumed: string;
     checking: (name: string) => string;
     recordingStopping: string;
-    recordingStopped: string;
     recordingStartedFor: (name: string) => string;
     recordingFinishedFor: (name: string) => string;
     recordingFailedFor: (name: string) => string;
     historyCleared: string;
     removed: (name: string) => string;
-    removeConfirmation: (name: string) => string;
-    removeRecordingConfirmation: (name: string) => string;
     updated: (name: string) => string;
+    monitoringPaused: string;
+    monitoringPausedStopping: string;
+    legacyImported: (imported: number, skipped: number) => string;
+    added: (name: string) => string;
+    addedWhilePaused: (name: string) => string;
   };
   states: Record<string, string>;
+  /** Messages the Rust side sends in English, keyed by their exact text. */
   runtime: Record<string, string>;
+  /** Same, for messages that end with details such as a system error. */
+  runtimePrefixes: Record<string, string>;
 }

@@ -23,7 +23,7 @@ pub async fn add_target(
     let target = state
         .database
         .insert_target_with_metadata(name, url, metadata.as_ref())?;
-    let _ = state.engine.start();
+    // Does nothing while monitoring is paused: adding a stream must not resume it.
     state.engine.check_soon(&target.id);
     Ok(target)
 }

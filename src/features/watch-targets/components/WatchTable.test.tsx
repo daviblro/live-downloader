@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { WatchTarget } from "../../../shared/contracts";
 import { I18nProvider } from "../../../shared/i18n";
 import { WatchTable } from "./WatchTable";
@@ -22,6 +22,8 @@ const target: WatchTarget = {
 };
 
 describe("WatchTable", () => {
+  afterEach(cleanup);
+
   it("invokes row actions", async () => {
     const user = userEvent.setup();
     const onCheck = vi.fn();
@@ -32,12 +34,8 @@ describe("WatchTable", () => {
       <I18nProvider locale="en">
         <WatchTable
           targets={[target]}
-          selectedId={null}
-          onSelect={vi.fn()}
-          onCheck={onCheck}
-          onEdit={onEdit}
-          onToggle={onToggle}
-          onRemove={onRemove}
+          monitoring
+          actions={{ onCheck, onEdit, onToggle, onRemove }}
         />
       </I18nProvider>,
     );
@@ -51,5 +49,44 @@ describe("WatchTable", () => {
     expect(onEdit).toHaveBeenCalledWith(target);
     expect(onToggle).toHaveBeenCalledWith(target);
     expect(onRemove).toHaveBeenCalledWith(target);
+  });
+
+  it("selects a source from the keyboard", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    render(
+      <I18nProvider locale="en">
+        <WatchTable targets={[target]} monitoring selection={{ selectedId: null, onSelect }} />
+      </I18nProvider>,
+    );
+    await user.tab();
+    await user.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith(target);
+  });
+
+  it("explains why a source needs attention, in the user's language", () => {
+    const failing: WatchTarget = {
+      ...target,
+      state: "Needs attention",
+      statusDetail: "yt-dlp could not check the stream: ERROR: subscribers only",
+    };
+    render(
+      <I18nProvider locale="pt-BR">
+        <WatchTable targets={[failing]} monitoring />
+      </I18nProvider>,
+    );
+    expect(
+      screen.getByText("O yt-dlp não conseguiu verificar a stream: subscribers only"),
+    ).toBeInTheDocument();
+  });
+
+  it("does not show sources as watched while monitoring is paused", () => {
+    render(
+      <I18nProvider locale="en">
+        <WatchTable targets={[target]} monitoring={false} />
+      </I18nProvider>,
+    );
+    expect(screen.getByText("Paused")).toBeInTheDocument();
+    expect(screen.queryByText("Watching")).not.toBeInTheDocument();
   });
 });

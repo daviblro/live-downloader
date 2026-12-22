@@ -10,6 +10,8 @@ import {
 } from "lucide-react";
 import type { DiskUsage } from "../../shared/contracts";
 import { useI18n } from "../../shared/i18n";
+import { diskLevel } from "../../shared/lib/disk";
+import { formatBytes } from "../../shared/lib/format";
 
 export type View = "overview" | "watch-list" | "history" | "settings" | "help";
 
@@ -33,14 +35,6 @@ interface SidebarProps {
   diskUsage: DiskUsage | null;
 }
 
-function formatDiskSize(bytes: number): string {
-  if (bytes <= 0) return "0 B";
-  const units = ["B", "KB", "MB", "GB", "TB"];
-  const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1_000)), units.length - 1);
-  const value = bytes / 1_000 ** index;
-  return `${new Intl.NumberFormat(undefined, { maximumFractionDigits: index >= 3 ? 1 : 0 }).format(value)} ${units[index]}`;
-}
-
 export function Sidebar({
   active,
   onNavigate,
@@ -48,16 +42,22 @@ export function Sidebar({
   downloadDirectory,
   diskUsage,
 }: SidebarProps) {
-  const { translation: t } = useI18n();
-  const usedBytes = diskUsage ? Math.max(diskUsage.totalBytes - diskUsage.availableBytes, 0) : 0;
+  const { locale, translation: t } = useI18n();
+  const level = diskUsage && diskLevel(diskUsage);
+  const freeText =
+    diskUsage &&
+    t.sidebar.freeOfTotal(
+      formatBytes(diskUsage.availableBytes, locale),
+      formatBytes(diskUsage.totalBytes, locale),
+    );
   const usedPercent = diskUsage?.totalBytes
-    ? Math.round((usedBytes / diskUsage.totalBytes) * 100)
+    ? Math.min(100, Math.max(0, (1 - diskUsage.availableBytes / diskUsage.totalBytes) * 100))
     : 0;
   return (
     <aside className="sidebar">
       <div className="brand">
         <span className="brand-mark">
-          <Download size={17} />
+          <Download size={17} aria-hidden="true" />
         </span>
         <span>
           Live <strong>Downloader</strong>
@@ -69,6 +69,7 @@ export function Sidebar({
             key={id}
             type="button"
             className={`nav-item ${active === id ? "active" : ""}`}
+            aria-current={active === id ? "page" : undefined}
             onClick={() => onNavigate(id)}
           >
             <Icon size={19} aria-hidden="true" />
@@ -77,48 +78,41 @@ export function Sidebar({
         ))}
       </nav>
       <div className="sidebar-bottom">
-        <div className="disk-summary">
+        <div className={`disk-summary ${level ?? ""}`}>
           <div className="disk-heading">
             <span className="disk-title">
               <HardDrive size={17} aria-hidden="true" />
-              {t.sidebar.diskHealth}
+              {t.sidebar.diskSpace}
             </span>
-            <span className="healthy">
-              <i />
-              {t.sidebar.good}
-            </span>
+            {level && (
+              <span className="disk-level">
+                <i aria-hidden="true" />
+                {t.sidebar.diskLevels[level]}
+              </span>
+            )}
           </div>
-          <p>
-            {diskUsage
-              ? t.sidebar.usedOfTotal(
-                  formatDiskSize(usedBytes),
-                  formatDiskSize(diskUsage.totalBytes),
-                  usedPercent,
-                )
-              : t.sidebar.libraryReady}
-          </p>
-          <div
-            className="meter"
-            aria-label={
-              diskUsage
-                ? t.sidebar.usedOfTotal(
-                    formatDiskSize(usedBytes),
-                    formatDiskSize(diskUsage.totalBytes),
-                    usedPercent,
-                  )
-                : undefined
-            }
-          >
-            <span style={{ width: `${usedPercent}%` }} />
-          </div>
+          <p>{freeText ?? t.sidebar.diskUnknown}</p>
+          {freeText && (
+            <div
+              className="meter"
+              role="meter"
+              aria-label={t.sidebar.diskSpace}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(usedPercent)}
+              aria-valuetext={freeText}
+            >
+              <span style={{ width: `${usedPercent}%` }} />
+            </div>
+          )}
         </div>
         <button
           type="button"
           className="path-button"
           onClick={onOpenDownloads}
-          title={downloadDirectory}
+          title={`${t.sidebar.openRecordingPath}: ${downloadDirectory}`}
         >
-          <FolderOpen size={16} />
+          <FolderOpen size={16} aria-hidden="true" />
           <span>
             <small>{t.sidebar.recordingPath}</small>
             {downloadDirectory}

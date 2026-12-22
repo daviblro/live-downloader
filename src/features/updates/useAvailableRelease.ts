@@ -1,5 +1,5 @@
 import { getVersion } from "@tauri-apps/api/app";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api, isDesktop } from "../../shared/tauri/client";
 import type { AvailableRelease } from "./components/ReleaseNotice";
 import { isNewerRelease, type GitHubRelease } from "./release";
@@ -41,20 +41,33 @@ async function findPublishedRelease(): Promise<AvailableRelease | null> {
   return { version: release.tag_name, url: release.html_url, installable: false };
 }
 
-/** Looks for a newer release once at launch, preferring the signed in-app updater. */
+/** The app can stay in the tray for weeks, so launch is not the only check. */
+const checkInterval = 6 * 60 * 60 * 1000;
+
+/** Looks for newer releases, preferring the signed in-app updater. */
 export function useAvailableRelease() {
   const [release, setRelease] = useState<AvailableRelease | null>(null);
+  const dismissedVersion = useRef<string | null>(null);
   useEffect(() => {
     if (!isDesktop) return;
     let cancelled = false;
-    void (async () => {
+    const check = async () => {
       const installable = await findInstallableRelease();
       const found = installable === undefined ? await findPublishedRelease() : installable;
-      if (!cancelled && found) setRelease(found);
-    })().catch(() => undefined);
+      if (!cancelled && found && found.version !== dismissedVersion.current) setRelease(found);
+    };
+    const run = () => void check().catch(() => undefined);
+    run();
+    const timer = window.setInterval(run, checkInterval);
     return () => {
       cancelled = true;
+      window.clearInterval(timer);
     };
   }, []);
-  return [release, setRelease] as const;
+  /** Hides this version until the next launch; a newer one still shows. */
+  const dismiss = useCallback(() => {
+    dismissedVersion.current = release?.version ?? null;
+    setRelease(null);
+  }, [release]);
+  return { release, dismiss };
 }

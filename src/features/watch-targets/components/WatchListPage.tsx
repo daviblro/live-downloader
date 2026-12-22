@@ -1,34 +1,35 @@
 import { Plus, Search } from "lucide-react";
+import { useState } from "react";
+import { EmptyState } from "../../../shared/components/EmptyState";
 import type { WatchTarget } from "../../../shared/contracts";
 import { useI18n } from "../../../shared/i18n";
-import { WatchTable } from "./WatchTable";
+import { displayState } from "../../../shared/lib/targetState";
+import { WatchTable, type WatchTargetActions } from "./WatchTable";
 
 interface WatchListPageProps {
   targets: WatchTarget[];
-  selectedId: string | null;
-  filter: string;
-  onFilterChange: (value: string) => void;
+  monitoring: boolean;
   onAdd: () => void;
-  onSelect: (target: WatchTarget) => void;
-  onCheck: (target: WatchTarget) => void;
-  onEdit: (target: WatchTarget) => void;
-  onToggle: (target: WatchTarget) => void;
-  onRemove: (target: WatchTarget) => void;
+  actions: WatchTargetActions;
 }
 
-export function WatchListPage({
-  targets,
-  selectedId,
-  filter,
-  onFilterChange,
-  onAdd,
-  onSelect,
-  onCheck,
-  onEdit,
-  onToggle,
-  onRemove,
-}: WatchListPageProps) {
+export function WatchListPage({ targets, monitoring, onAdd, actions }: WatchListPageProps) {
   const { translation: t } = useI18n();
+  const [filter, setFilter] = useState("");
+  const query = filter.trim().toLowerCase();
+  const matches = query
+    ? targets.filter((target) =>
+        [target.name, target.url, t.states[displayState(target, monitoring)]].some((value) =>
+          value.toLowerCase().includes(query),
+        ),
+      )
+    : targets;
+  const addButton = (
+    <button type="button" className="primary-action" onClick={onAdd}>
+      <Plus size={18} aria-hidden="true" />
+      {t.common.addStream}
+    </button>
+  );
   return (
     <section className="list-view">
       <header className="topbar">
@@ -36,31 +37,48 @@ export function WatchListPage({
           <h1>{t.list.title}</h1>
           <p>{t.list.description}</p>
         </div>
-        <button type="button" className="primary-action" onClick={onAdd}>
-          <Plus size={18} />
-          {t.common.addStream}
-        </button>
+        {targets.length > 0 && addButton}
       </header>
-      <div className="list-toolbar">
-        <label className="search-field">
-          <Search size={17} />
-          <input
-            value={filter}
-            onChange={(event) => onFilterChange(event.target.value)}
-            placeholder={t.list.filterPlaceholder}
+      {targets.length > 0 && (
+        <div className="list-toolbar">
+          <label className="search-field">
+            <Search size={17} aria-hidden="true" />
+            <input
+              type="search"
+              value={filter}
+              onChange={(event) => setFilter(event.target.value)}
+              placeholder={t.list.filterPlaceholder}
+              aria-label={t.list.filterPlaceholder}
+            />
+          </label>
+          <span role="status">
+            {query
+              ? t.list.matching(matches.length, targets.length)
+              : t.list.sources(targets.length)}
+          </span>
+        </div>
+      )}
+      {!targets.length ? (
+        <div className="list-empty">
+          <EmptyState
+            title={t.table.emptyTitle}
+            description={t.table.emptyDescription}
+            action={addButton}
           />
-        </label>
-        <span>{t.list.sources(targets.length)}</span>
-      </div>
-      <WatchTable
-        targets={targets}
-        selectedId={selectedId}
-        onSelect={onSelect}
-        onCheck={onCheck}
-        onEdit={onEdit}
-        onToggle={onToggle}
-        onRemove={onRemove}
-      />
+        </div>
+      ) : !matches.length ? (
+        <EmptyState
+          title={t.list.noMatchesTitle(filter.trim())}
+          description={t.list.noMatchesDescription}
+          action={
+            <button type="button" className="secondary-action" onClick={() => setFilter("")}>
+              {t.list.clearFilter}
+            </button>
+          }
+        />
+      ) : (
+        <WatchTable targets={matches} monitoring={monitoring} actions={actions} />
+      )}
     </section>
   );
 }

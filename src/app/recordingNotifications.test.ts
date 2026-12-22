@@ -32,6 +32,7 @@ const job = (state: RecordingJob["state"]): RecordingJob => ({
   finishedAt: null,
   outputPath: null,
   fileExists: false,
+  fileSizeBytes: null,
   message: "",
   processId: null,
 });

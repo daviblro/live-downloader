@@ -1,4 +1,5 @@
 :root {
+  color-scheme: dark;
   color: #e8eff8;
   background: #07131c;
   font-family: Inter, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
@@ -15,7 +16,13 @@
   --muted: #91a5b5;
   --muted-strong: #b5c4d0;
   --blue: #1f7aff;
-  --blue-hover: #4a96ff;
+  /* Filled buttons: dark enough for white text. */
+  --primary: #1767e0;
+  --primary-hover: #1257c2;
+  --danger: #c93a3a;
+  --danger-hover: #ad2e2e;
+  --field-border: #5a7587;
+  --nav-active: #102942;
   --amber: #f6a71a;
   --green: #55c959;
   --red: #f06b6b;
@@ -24,6 +31,7 @@
 }
 
 :root[data-theme="light"] {
+  color-scheme: light;
   color: #142330;
   background: #f7f9fb;
   --bg: #f7f9fb;
@@ -34,13 +42,19 @@
   --border: #d8e2e9;
   --border-soft: #e6edf2;
   --text: #142330;
-  --muted: #627688;
+  --muted: #566a7b;
   --muted-strong: #455b6d;
+  --amber: #8f5a00;
+  --green: #1c7a33;
+  --red: #bf3030;
+  --field-border: #7b909f;
+  --nav-active: #e1ecfb;
   --shadow: 0 16px 34px rgb(34 54 72 / 10%);
 }
 
 @media (prefers-color-scheme: light) {
   :root[data-theme="system"] {
+    color-scheme: light;
     color: #142330;
     background: #f7f9fb;
     --bg: #f7f9fb;
@@ -51,8 +65,13 @@
     --border: #d8e2e9;
     --border-soft: #e6edf2;
     --text: #142330;
-    --muted: #627688;
+    --muted: #566a7b;
     --muted-strong: #455b6d;
+    --amber: #8f5a00;
+    --green: #1c7a33;
+    --red: #bf3030;
+    --field-border: #7b909f;
+    --nav-active: #e1ecfb;
     --shadow: 0 16px 34px rgb(34 54 72 / 10%);
   }
 }

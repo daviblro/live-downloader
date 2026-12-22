@@ -15,10 +15,6 @@ export function HelpPage({ onOpenIssues }: HelpPageProps) {
           <h1>{t.help.title}</h1>
           <p>{t.help.description}</p>
         </div>
-        <button type="button" className="secondary-action" onClick={onOpenIssues}>
-          <ExternalLink size={17} />
-          {t.help.openIssue}
-        </button>
       </header>
       <div className="help-grid">
         <article className="faq-card">

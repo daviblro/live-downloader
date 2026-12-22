@@ -1,13 +1,57 @@
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use tauri::State;
 use tauri_plugin_autostart::ManagerExt as AutostartManagerExt;
 
-use crate::{app::AppState, domain::AppSettings};
+use tauri_plugin_dialog::DialogExt;
+
+use crate::{
+    app::{localize_tray, AppState},
+    domain::AppSettings,
+};
+
+/// What the user is choosing in the native Windows picker.
+#[derive(Debug, Clone, Copy, serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum PathKind {
+    Folder,
+    Executable,
+}
+
+/// Opens the native picker. Returns `None` when the user cancels.
+#[tauri::command]
+pub async fn pick_path(
+    kind: PathKind,
+    current: Option<String>,
+    window: tauri::WebviewWindow,
+) -> Result<Option<String>, String> {
+    let mut dialog = window.dialog().file().set_parent(&window);
+    if let Some(directory) = current
+        .as_deref()
+        .map(Path::new)
+        .and_then(|path| path.ancestors().find(|ancestor| ancestor.is_dir()))
+    {
+        dialog = dialog.set_directory(directory);
+    }
+    let (sender, receiver) = tokio::sync::oneshot::channel();
+    let respond = move |path| {
+        let _ = sender.send(path);
+    };
+    match kind {
+        PathKind::Folder => dialog.pick_folder(respond),
+        PathKind::Executable => dialog.add_filter("yt-dlp", &["exe"]).pick_file(respond),
+    }
+    let Some(path) = receiver.await.ok().flatten() else {
+        return Ok(None);
+    };
+    path.into_path()
+        .map(|path| Some(path.to_string_lossy().into_owned()))
+        .map_err(|error| error.to_string())
+}
 
 #[tauri::command]
 pub async fn update_settings(
-    settings: AppSettings,
+    mut settings: AppSettings,
     app: tauri::AppHandle,
     state: State<'_, AppState>,
 ) -> Result<AppSettings, String> {
@@ -21,6 +65,18 @@ pub async fn update_settings(
         return Err("Allow between 1 and 16 concurrent recordings.".to_owned());
     }
     let previous = state.database.settings()?;
+    settings.external_ytdlp_path = settings
+        .external_ytdlp_path
+        .map(|path| path.trim().to_owned())
+        .filter(|path| !path.is_empty());
+    if let Some(path) = settings.external_ytdlp_path.as_deref() {
+        let changed = previous.external_ytdlp_path.as_deref() != Some(path);
+        if changed && !Path::new(path).is_file() {
+            return Err(format!(
+                "The configured yt-dlp executable was not found at {path}"
+            ));
+        }
+    }
     std::fs::create_dir_all(PathBuf::from(&settings.download_directory))
         .map_err(|error| format!("Could not create the download directory: {error}"))?;
     let autolaunch = app.autolaunch();
@@ -42,6 +98,9 @@ pub async fn update_settings(
             };
         }
         return Err(error);
+    }
+    if previous.locale != settings.locale {
+        localize_tray(&app, settings.locale);
     }
     state
         .engine

@@ -26,6 +26,44 @@ describe("AddStreamDialog", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("names the source after its channel and accepts a URL without a scheme", async () => {
+    const user = userEvent.setup();
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    render(
+      <I18nProvider locale="en">
+        <AddStreamDialog onClose={vi.fn()} onSubmit={onSubmit} />
+      </I18nProvider>,
+    );
+    await user.type(screen.getByLabelText("Stream URL"), "twitch.tv/northernlight");
+    expect(screen.getByLabelText("Source name")).toHaveValue("northernlight");
+    await user.click(screen.getByRole("button", { name: "Add stream" }));
+    expect(onSubmit).toHaveBeenCalledWith({
+      name: "northernlight",
+      url: "https://twitch.tv/northernlight",
+    });
+  });
+
+  it("keeps typed details when the user clicks outside", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(
+      <I18nProvider locale="en">
+        <AddStreamDialog onClose={onClose} onSubmit={vi.fn()} />
+      </I18nProvider>,
+    );
+    const dialog = screen.getByRole("dialog");
+    await user.type(screen.getByLabelText("Stream URL"), "not a url");
+    await user.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Add stream" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("Enter a web address");
+
+    await user.clear(screen.getByLabelText("Stream URL"));
+    await user.click(dialog);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("prefills and submits an existing stream", async () => {
     const user = userEvent.setup();
     const onSubmit = vi.fn().mockResolvedValue(undefined);

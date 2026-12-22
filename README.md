@@ -38,8 +38,13 @@ Microsoft WebView2 is not already installed, Windows downloads it during setup.
   an unfinished `.part` file. Recording does not start when less than 1 GB is
   free on the recording drive.
 - Closing the window keeps the recorder available in the system tray; choose
-  **Exit Live Downloader** from the tray menu to stop it completely.
-- The app checks GitHub Releases at launch and shows a non-intrusive notice when
+  **Exit Live Downloader** from the tray menu to stop it completely. The first
+  time, a notification says that recording continues in the tray.
+- **Settings** sets the download folder, how often sources are checked (in
+  minutes), and an optional yt-dlp program to use instead of the included one.
+- Pausing a source or all monitoring also stops its active recordings, so the
+  app asks first.
+- The app checks GitHub Releases at launch and every six hours, and shows a notice when
   a newer version is available. Select **Update now** to download, verify, and
   install it in place; Live Downloader restarts afterwards. Active recordings are
   stopped first and the footage recorded so far is kept. Releases published

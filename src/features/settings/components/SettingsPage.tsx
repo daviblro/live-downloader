@@ -1,24 +1,34 @@
-import { Check, FolderCog, Link2, Save, Unplug } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Link2, Save, Unplug } from "lucide-react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import type {
   AppSettings,
   Locale,
   TwitchDeviceAuthorization,
   TwitchStatus,
 } from "../../../shared/contracts";
-import { localeOptions, useI18n } from "../../../shared/i18n";
+import { errorText, localeOptions, useI18n } from "../../../shared/i18n";
 import { api, isDesktop } from "../../../shared/tauri/client";
+import { NumberField } from "./NumberField";
+import { PathField } from "./PathField";
 
 interface SettingsPageProps {
   settings: AppSettings;
   onSave: (settings: AppSettings) => Promise<void>;
-  onLocalePreview: (locale: Locale) => void;
+  /** Shows a language or theme before it is saved. */
+  onPreview: (preview: Partial<Pick<AppSettings, "locale" | "theme">>) => void;
+  onDirtyChange: (dirty: boolean) => void;
 }
 
-export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPageProps) {
+export function SettingsPage({ settings, onSave, onPreview, onDirtyChange }: SettingsPageProps) {
   const { translation: t } = useI18n();
-  const [draft, setDraft] = useState(settings);
-  const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  // Only the edited fields are kept, so background updates to the saved
+  // settings never overwrite what the user is typing.
+  const [edits, setEdits] = useState<Partial<AppSettings>>({});
+  const draft = { ...settings, ...edits };
+  const dirty = (Object.keys(edits) as Array<keyof AppSettings>).some(
+    (key) => !Object.is(edits[key], settings[key]),
+  );
+  const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   const [error, setError] = useState<string | null>(null);
   const [twitch, setTwitch] = useState<TwitchStatus | null>(null);
   const [twitchAuthorization, setTwitchAuthorization] = useState<TwitchDeviceAuthorization | null>(
@@ -28,7 +38,10 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
   const [twitchError, setTwitchError] = useState<string | null>(null);
   const twitchAttempt = useRef(0);
 
-  useEffect(() => setDraft(settings), [settings]);
+  useEffect(() => {
+    onDirtyChange(dirty);
+    return () => onDirtyChange(false);
+  }, [dirty, onDirtyChange]);
   useEffect(() => {
     if (!isDesktop) {
       setTwitch({ available: false, connected: false, login: null });
@@ -43,18 +56,19 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
     };
   }, []);
   const update = <K extends keyof AppSettings>(key: K, value: AppSettings[K]) =>
-    setDraft((current) => ({ ...current, [key]: value }));
+    setEdits((current) => ({ ...current, [key]: value }));
 
-  async function save() {
+  async function save(event: FormEvent) {
+    event.preventDefault();
     setState("saving");
     setError(null);
     try {
       await onSave(draft);
+      setEdits({});
       setState("saved");
-      window.setTimeout(() => setState("idle"), 2000);
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : String(reason));
-      setState("error");
+      setError(t.settings.saveFailed(errorText(reason, t)));
+      setState("idle");
     }
   }
 
@@ -69,8 +83,7 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
       try {
         await api.openUrl(authorization.verificationUri);
       } catch (reason) {
-        if (attempt === twitchAttempt.current)
-          setTwitchError(reason instanceof Error ? reason.message : String(reason));
+        if (attempt === twitchAttempt.current) setTwitchError(errorText(reason, t));
       }
       const deadline = Date.now() + authorization.expiresIn * 1000;
       while (Date.now() < deadline && attempt === twitchAttempt.current) {
@@ -87,8 +100,7 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
       }
       if (attempt === twitchAttempt.current) setTwitchError(t.settings.twitchExpired);
     } catch (reason) {
-      if (attempt === twitchAttempt.current)
-        setTwitchError(reason instanceof Error ? reason.message : String(reason));
+      if (attempt === twitchAttempt.current) setTwitchError(errorText(reason, t));
     } finally {
       if (attempt === twitchAttempt.current) setTwitchConnecting(false);
     }
@@ -103,31 +115,34 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
       await api.disconnectTwitch();
       setTwitch({ available: true, connected: false, login: null });
     } catch (reason) {
-      setTwitchError(reason instanceof Error ? reason.message : String(reason));
+      setTwitchError(errorText(reason, t));
     }
   }
 
   return (
-    <section className="settings-panel">
-      <div className="view-heading">
+    <form className="settings-panel" onSubmit={save}>
+      <header className="topbar">
         <div>
           <h1>{t.settings.title}</h1>
           <p>{t.settings.description}</p>
         </div>
-        <button
-          type="button"
-          className="primary-action"
-          onClick={save}
-          disabled={state === "saving"}
-        >
-          <Save size={16} />
-          {state === "saving"
-            ? t.common.saving
-            : state === "saved"
-              ? t.common.saved
-              : t.common.saveChanges}
-        </button>
-      </div>
+        <div className="save-actions">
+          {dirty && <span>{t.settings.unsaved}</span>}
+          <button className="primary-action" disabled={!dirty || state === "saving"}>
+            <Save size={16} aria-hidden="true" />
+            {state === "saving"
+              ? t.common.saving
+              : state === "saved" && !dirty
+                ? t.common.saved
+                : t.common.saveChanges}
+          </button>
+        </div>
+      </header>
+      {error && (
+        <p className="form-error save-error" role="alert">
+          {error}
+        </p>
+      )}
       <div className="settings-grid">
         <section className="settings-group">
           <h2>{t.settings.appearance}</h2>
@@ -138,7 +153,7 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
               onChange={(event) => {
                 const locale = event.target.value as Locale;
                 update("locale", locale);
-                onLocalePreview(locale);
+                onPreview({ locale });
               }}
             >
               {localeOptions.map(({ value, nativeName }) => (
@@ -152,7 +167,11 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
             {t.settings.theme}
             <select
               value={draft.theme}
-              onChange={(event) => update("theme", event.target.value as AppSettings["theme"])}
+              onChange={(event) => {
+                const theme = event.target.value as AppSettings["theme"];
+                update("theme", theme);
+                onPreview({ theme });
+              }}
             >
               <option value="system">{t.settings.useWindowsSetting}</option>
               <option value="dark">{t.settings.dark}</option>
@@ -215,45 +234,42 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
         </section>
         <section className="settings-group">
           <h2>{t.settings.recordingLibrary}</h2>
-          <label>
-            {t.settings.downloadDirectory}
-            <div className="input-icon">
-              <FolderCog size={17} />
-              <input
-                value={draft.downloadDirectory}
-                onChange={(event) => update("downloadDirectory", event.target.value)}
-              />
-            </div>
-          </label>
+          <PathField
+            label={t.settings.downloadDirectory}
+            kind="folder"
+            required
+            value={draft.downloadDirectory}
+            onChange={(value) => update("downloadDirectory", value)}
+          />
+          <PathField
+            label={t.settings.ytdlpPath}
+            description={t.settings.ytdlpDescription}
+            placeholder={t.settings.ytdlpBundled}
+            kind="executable"
+            value={draft.externalYtdlpPath ?? ""}
+            onChange={(value) => update("externalYtdlpPath", value || null)}
+          />
         </section>
         <section className="settings-group">
           <h2>{t.settings.monitoring}</h2>
-          <div className="number-row">
-            <label>
-              {t.settings.checkEvery}
-              <input
-                type="number"
-                min="30"
-                max="86400"
-                value={draft.probeIntervalSeconds}
-                onChange={(event) => update("probeIntervalSeconds", Number(event.target.value))}
-              />
-            </label>
-            <span>{t.settings.seconds}</span>
-          </div>
-          <div className="number-row">
-            <label>
-              {t.settings.concurrentRecordings}
-              <input
-                type="number"
-                min="1"
-                max="16"
-                value={draft.maxConcurrentRecordings}
-                onChange={(event) => update("maxConcurrentRecordings", Number(event.target.value))}
-              />
-            </label>
-            <span>{t.settings.slots}</span>
-          </div>
+          <NumberField
+            label={t.settings.checkEvery}
+            unit={t.settings.minutes}
+            min={0.5}
+            max={1_440}
+            step="any"
+            value={draft.probeIntervalSeconds / 60}
+            onChange={(minutes) => update("probeIntervalSeconds", Math.round(minutes * 60))}
+          />
+          <NumberField
+            label={t.settings.concurrentRecordings}
+            unit={t.settings.slots}
+            min={1}
+            max={16}
+            step={1}
+            value={draft.maxConcurrentRecordings}
+            onChange={(value) => update("maxConcurrentRecordings", value)}
+          />
         </section>
         <section className="settings-group">
           <h2>{t.settings.windowsStartup}</h2>
@@ -270,17 +286,6 @@ export function SettingsPage({ settings, onSave, onLocalePreview }: SettingsPage
           </label>
         </section>
       </div>
-      {state === "saved" && (
-        <p className="save-feedback">
-          <Check size={16} />
-          {t.settings.savedLocally}
-        </p>
-      )}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-    </section>
+    </form>
   );
 }

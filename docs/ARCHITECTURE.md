@@ -8,7 +8,7 @@ Live Downloader is one Tauri application. React owns presentation and user inter
 
 ## IPC
 
-The client in `src/shared/tauri/client.ts` invokes thin commands under `src-tauri/src/commands`. Commands validate input and delegate to monitoring, persistence, or platform modules. Engine changes use the `engine://changed` event; the frontend responds through one authoritative bootstrap refresh path.
+The client in `src/shared/tauri/client.ts` invokes thin commands under `src-tauri/src/commands`. Commands validate input and delegate to monitoring, persistence, or platform modules. Engine changes use the `engine://changed` event; the frontend groups bursts of events (250 ms) and responds through one authoritative bootstrap refresh path. The history page and the active recording size have their own commands, so they load only while they are shown. If the first load fails, the app shows the error and a retry; sample data exists only in a plain browser.
 
 ## Rust modules
 
