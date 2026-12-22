@@ -55,6 +55,12 @@ pub fn run() {
             database
                 .recover_interrupted_jobs()
                 .map_err(std::io::Error::other)?;
+            // Recording must work even when Windows refuses the startup entry.
+            if let Err(error) =
+                platform::autostart::sync_start_with_windows(app.handle(), &database)
+            {
+                eprintln!("Could not update the Windows startup entry: {error}");
+            }
             engine.start().map_err(std::io::Error::other)?;
             app.manage(AppState {
                 database,

@@ -24,7 +24,8 @@ Microsoft WebView2 is not already installed, Windows downloads it during setup.
 - Keep sources in the **Watch list** and use **Pause all** when you want to stop
   monitoring.
 - Configure the download folder, monitoring limits, notifications, appearance,
-  and **Start with Windows** under **Settings**.
+  and **Start with Windows** under **Settings**. If reinstalling removes
+  the Windows startup entry, the app restores it the next time it opens.
 - Optionally select **Connect Twitch** under **Settings** to use Twitch channel
   profile pictures. Monitoring and recording continue to work without a Twitch
   connection.
