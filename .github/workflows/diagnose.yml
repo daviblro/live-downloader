@@ -1,6 +1,5 @@
-# Temporary: repeats the original upgrade check to catch a rare installer hang.
+# Temporary: finds out why the installer rarely stops during an update.
 name: Diagnose installer
-
 on:
   push:
     branches: [main]
@@ -8,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   windows:
@@ -15,81 +15,23 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        attempt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        attempt: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
     runs-on: windows-latest
-    timeout-minutes: 45
-    env:
-      TWITCH_CLIENT_ID: ${{ vars.TWITCH_CLIENT_ID || secrets.TWITCH_CLIENT_ID }}
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 11.24.0
-
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
-
-      - uses: dtolnay/rust-toolchain@stable
-        with:
-          toolchain: 1.98.0
-          components: rustfmt, clippy
-
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: src-tauri -> target
-
-      - name: Install frontend dependencies
-        run: pnpm install --frozen-lockfile
-
-      - name: Validate project versions
-        run: pnpm version:check
-
-      - name: Fetch verified sidecars
-        run: pnpm sidecars:fetch
-
-      - name: Check frontend formatting
-        run: pnpm format:check
-
-      - name: Lint frontend
-        run: pnpm lint
-
-      - name: Type-check frontend
-        run: pnpm typecheck
-
-      - name: Test frontend
-        run: pnpm test
-
-      - name: Build frontend
-        run: pnpm build
-
-      - name: Check Rust formatting
-        run: cargo fmt --manifest-path src-tauri/Cargo.toml --all -- --check
-
-      - name: Lint Rust
-        run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
-
-      - name: Test Rust core
-        run: cargo test --manifest-path src-tauri/Cargo.toml
-
-      - name: Audit Rust dependencies
-        run: |
-          cargo install cargo-audit --locked
-          cargo audit --file src-tauri/Cargo.lock
-
-      - name: Build NSIS installer
-        run: pnpm exec tauri build --bundles nsis
 
       - name: Repeat upgrades and inspect stalls
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: ./.github/scripts/diagnose.ps1 ${{ matrix.attempt }}
+        run: |
+          gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
+          gh run download 51116542402 -n simple-stream-rec-windows-x64 --dir new-release
+          ./.github/scripts/diagnose.ps1 ${{ matrix.attempt }}
 
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: diagnosis-${{ matrix.attempt }}
           path: diag-*.png

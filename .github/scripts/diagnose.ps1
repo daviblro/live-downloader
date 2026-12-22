@@ -47,26 +47,21 @@ function Test-Installer($label, $exe, $arguments) {
   $results.Add("RESULT $label $(if ($ok) { "ok exit $($p.ExitCode)" } else { "HUNG" }) ${s}s"); Write-Host $results[-1]
   if (-not $ok) { Inspect $p; $late = $p.WaitForExit(60000); Write-Host "RESULT $label finished after another minute: $late"; if (-not $late) { Stop-Process -Id $p.Id -Force } }
 }
-gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
-$old = (Get-Item old-release/*.exe).FullName; $new = (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe).FullName
-$run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"; $folder = "$env:LOCALAPPDATA\Live Downloader"; $app = "$folder\live-downloader.exe"
-if (-not (Test-Path $run)) { New-Item $run | Out-Null }
-function Test-App($label, $name) {
-  $t = Get-Date; $p = Start-Process $app "--background" -PassThru
-  for ($i = 0; $i -lt 60 -and -not $p.HasExited -and (Get-Item $run).GetValue($name) ; $i++) { Start-Sleep 1 }
-  $left = (Get-Item $run).GetValue($name); $s = [int]((Get-Date) - $t).TotalSeconds
-  $results.Add("RESULT $label $(if ($left) { "NOT RENAMED exited=$($p.HasExited) code=$($p.ExitCode)" } else { "ok" }) ${s}s"); Write-Host $results[-1]
-  if ($left -and -not $p.HasExited) { Inspect $p }
-  Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-}
-for ($n = 1; $n -le 6; $n++) {
-  Write-Host "=== round $n $(Get-Date -Format HH:mm:ss)"
-  Test-Installer "old-silent" $old "/S"
-  if ($attempt % 2 -or $n -gt 1) { Test-Installer "old-passive" $old "/P /UPDATE" }
-  Set-ItemProperty $run "Live Downloader" "$app --background"
-  Test-Installer "new-passive" $new "/P /UPDATE"
-  Test-App "new-app" "Live Downloader"
+$old = (Get-Item old-release/*.exe).FullName; $new = (Get-Item new-release/*.exe).FullName
+$folder = "$env:LOCALAPPDATA\Live Downloader"
+$second = if ($attempt % 2) { "new", $new } else { "old", $old }
+for ($n = 1; $n -le 3; $n++) {
+  Test-Installer "first$n-old-silent" $old "/S"
+  Test-Installer "natural$n-$($second[0])" $second[1] "/P /UPDATE"
   Test-Installer "uninstall" "$folder\uninstall.exe" "/S _?=$folder"
 }
-Write-Host "=== summary"; $results | Group-Object { ($_ -replace ' \d+s$', '') } | ForEach-Object { Write-Host "SUMMARY $($_.Count) x $($_.Name)" }
+if ($attempt -le 2) {
+  foreach ($file in "ffmpeg.exe", "live-downloader.exe") {
+    Test-Installer "again-old-silent" $old "/S"
+    $lock = [IO.File]::Open("$folder\$file", "Open", "Read", "Read")
+    Test-Installer "locked-$file-$($second[0])" $second[1] "/P /UPDATE"
+    $lock.Close()
+  }
+}
+Write-Host "=== summary"; $results | ForEach-Object { Write-Host "SUMMARY $_" }
 exit 0
