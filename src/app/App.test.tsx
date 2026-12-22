@@ -22,7 +22,7 @@ vi.mock("../shared/tauri/client", () => ({ api: apiMock, isDesktop: true }));
 const button = (name: string) => screen.getByRole("button", { name, hidden: true });
 const findButton = (name: string) => screen.findByRole("button", { name, hidden: true });
 
-describe("App", { timeout: 15_000 }, () => {
+describe("App", () => {
   beforeAll(() => {
     window.matchMedia ??= vi.fn().mockReturnValue({
       matches: false,
