@@ -80,13 +80,6 @@ jobs:
       - name: Build NSIS installer
         run: pnpm exec tauri build --bundles nsis
 
-      - name: Diagnose the installer (temporary)
-        continue-on-error: true
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./.github/scripts/diagnose.ps1
-
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
@@ -94,13 +87,6 @@ jobs:
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
           retention-days: 7
-
-      - uses: actions/upload-artifact@v7
-        with:
-          name: diagnosis
-          path: diag-*.png
-          if-no-files-found: ignore
-          retention-days: 1
 
   # The app was first called "Live Downloader" (up to 1.5.0), then "DB Live
   # Downloader". The renamed app must replace either one instead of being
