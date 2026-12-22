@@ -14,7 +14,13 @@ describe("WatchListPage", () => {
     const user = userEvent.setup();
     render(
       <I18nProvider locale="pt-BR">
-        <WatchListPage targets={demoPayload.targets} monitoring onAdd={vi.fn()} actions={actions} />
+        <WatchListPage
+          onOpenChannel={vi.fn()}
+          targets={demoPayload.targets}
+          monitoring
+          onAdd={vi.fn()}
+          actions={actions}
+        />
       </I18nProvider>,
     );
     await user.type(screen.getByRole("searchbox"), "gravando");
@@ -26,7 +32,13 @@ describe("WatchListPage", () => {
     const user = userEvent.setup();
     render(
       <I18nProvider locale="en">
-        <WatchListPage targets={demoPayload.targets} monitoring onAdd={vi.fn()} actions={actions} />
+        <WatchListPage
+          onOpenChannel={vi.fn()}
+          targets={demoPayload.targets}
+          monitoring
+          onAdd={vi.fn()}
+          actions={actions}
+        />
       </I18nProvider>,
     );
     await user.type(screen.getByRole("searchbox"), "zzz");

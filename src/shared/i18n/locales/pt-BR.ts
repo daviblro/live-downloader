@@ -4,7 +4,7 @@ export const portugueseBrazil: Translation = {
   nav: {
     overview: "Visão geral",
     watchList: "Lista de monitoramento",
-    history: "Histórico",
+    recordings: "Gravações",
     settings: "Configurações",
     help: "Ajuda",
   },
@@ -58,6 +58,7 @@ export const portugueseBrazil: Translation = {
     pauseSource: (name) => `Pausar ${name}`,
     resumeSource: (name) => `Retomar ${name}`,
     removeSource: (name) => `Remover ${name}`,
+    openChannel: (name) => `Abrir ${name} no navegador`,
   },
   list: {
     title: "Lista de monitoramento",
@@ -69,30 +70,39 @@ export const portugueseBrazil: Translation = {
     noMatchesDescription: "Tente outro nome, URL ou estado.",
     clearFilter: "Limpar filtro",
   },
-  history: {
-    title: "Histórico de gravações",
-    description: "Tentativas recentes concluídas, canceladas e com falha.",
+  recordings: {
+    title: "Gravações",
+    description: "Assista, renomeie e exclua seus arquivos de gravação.",
     started: "Início",
     file: "Arquivo",
-    revealFile: "Mostrar arquivo",
     noFileYet: "Ainda não há arquivo",
     fileDeleted: "Arquivo excluído",
-    clearHistory: "Limpar histórico",
-    emptyTitle: "Ainda não há histórico de gravações.",
-    emptyDescription: "Gravações concluídas, canceladas e com falha aparecerão aqui.",
-    pagination: "Páginas do histórico",
+    clearList: "Limpar lista",
+    emptyTitle: "Ainda não há gravações.",
+    emptyDescription: "Gravações concluídas e com falha aparecerão aqui.",
+    pagination: "Páginas de gravações",
     page: (current, total) => `Página ${current} de ${total}`,
     previousPage: "Página anterior",
     nextPage: "Próxima página",
     noFile: "Sem arquivo",
     result: "Resultado",
     duration: (value) => `Duração ${value}`,
-    loading: "Carregando o histórico de gravações…",
     searchPlaceholder: "Pesquise por fonte, arquivo ou resultado",
     noMatchesTitle: (query) => `Nenhuma gravação corresponde a “${query}”.`,
     clearSearch: "Limpar pesquisa",
     showingLatest: (count) => `Mostrando as ${count} gravações mais recentes.`,
     loadOlder: "Carregar mais antigas",
+    open: "Reproduzir",
+    reveal: "Mostrar na pasta",
+    rename: "Renomear",
+    delete: "Excluir",
+    removeFromList: "Remover da lista",
+    select: (name) => `Selecionar ${name}`,
+    selectPage: "Selecionar todas as gravações desta página",
+    selected: (count) => (count === 1 ? "1 selecionada" : `${count} selecionadas`),
+    clearSelection: "Limpar seleção",
+    renameTitle: "Renomear gravação",
+    fileName: "Nome do arquivo",
   },
   help: {
     title: "Ajuda",
@@ -204,9 +214,22 @@ export const portugueseBrazil: Translation = {
     removeRecordingBody:
       "Ela está gravando agora. Remover interrompe a gravação. As gravações e o histórico serão mantidos.",
     remove: "Remover",
-    clearHistoryTitle: "Limpar o histórico de gravações?",
-    clearHistoryBody:
+    clearListTitle: "Limpar a lista de gravações?",
+    clearListBody:
       "Isso remove da lista todos os itens finalizados e não pode ser desfeito. Os arquivos gravados e as gravações ativas serão mantidos.",
+    deleteTitle: (count) =>
+      count === 1 ? "Excluir esta gravação?" : `Excluir ${count} gravações?`,
+    deleteBody: (files, size) =>
+      files === 1
+        ? `O arquivo (${size}) vai para a Lixeira, e a gravação sai desta lista.`
+        : `${files} arquivos (${size}) vão para a Lixeira, e as gravações saem desta lista.`,
+    deleteEntryBody: (count) =>
+      count === 1
+        ? "Ela não tem arquivo. Isso apenas remove o item da lista."
+        : "Elas não têm arquivos. Isso apenas remove os itens da lista.",
+    removeRecordingsTitle: (count) =>
+      count === 1 ? "Remover 1 gravação da lista?" : `Remover ${count} gravações da lista?`,
+    removeRecordingsBody: "Os arquivos continuam na pasta. Os itens não podem ser restaurados.",
     updateTitle: "Atualizar agora?",
     updateBody: (count) =>
       count === 1
@@ -245,7 +268,13 @@ export const portugueseBrazil: Translation = {
     recordingFinishedFor: (name) => `${name}: gravação concluída.`,
     recordingFailedFor: (name) =>
       `${name}: a gravação parou inesperadamente. A stream será verificada novamente.`,
-    historyCleared: "Histórico de gravações limpo.",
+    listCleared: "Lista de gravações limpa.",
+    recordingsDeleted: (count) =>
+      count === 1 ? "Gravação excluída." : `${count} gravações excluídas.`,
+    recordingsKept: (count) =>
+      count === 1 ? "1 gravação não foi excluída." : `${count} gravações não foram excluídas.`,
+    recordingsRemoved: (count) =>
+      count === 1 ? "Gravação removida da lista." : `${count} gravações removidas da lista.`,
     removed: (name) => `${name} removida.`,
     updated: (name) => `${name} atualizada.`,
     monitoringPaused: "Monitoramento pausado.",
@@ -307,6 +336,14 @@ export const portugueseBrazil: Translation = {
     "The recording file has not been located yet.":
       "O arquivo da gravação ainda não foi localizado.",
     "The recording file has been deleted.": "O arquivo da gravação foi excluído.",
+    "Stop the recording before changing its file.": "Pare a gravação antes de alterar o arquivo.",
+    "Enter a file name.": "Digite um nome para o arquivo.",
+    'A file name cannot contain any of these characters: \\ / : * ? " < > |':
+      'O nome do arquivo não pode conter estes caracteres: \\ / : * ? " < > |',
+    "Windows reserves that file name. Choose another one.":
+      "O Windows reserva esse nome de arquivo. Escolha outro.",
+    "A file with that name already exists.": "Já existe um arquivo com esse nome.",
+    "The file is in use by another program.": "O arquivo está em uso por outro programa.",
     "That stream URL is already in the watch list.": "Essa URL já está na lista de monitoramento.",
     "Give the stream a short, recognizable name.":
       "Dê à stream um nome curto e fácil de reconhecer.",
@@ -325,6 +362,10 @@ export const portugueseBrazil: Translation = {
     "Twitch is not connected.": "A Twitch não está conectada.",
   },
   runtimePrefixes: {
+    "Could not open the recording:": "Não foi possível abrir a gravação:",
+    "Could not rename the recording:": "Não foi possível renomear a gravação:",
+    "Could not delete the recording:": "Não foi possível excluir a gravação:",
+    "Could not open the browser:": "Não foi possível abrir o navegador:",
     "yt-dlp could not check the stream:": "O yt-dlp não conseguiu verificar a stream:",
     "yt-dlp exited with code": "O yt-dlp foi encerrado com o código",
     "yt-dlp could not be monitored:": "Não foi possível acompanhar o yt-dlp:",

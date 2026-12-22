@@ -1,7 +1,7 @@
 import {
   CircleHelp,
-  Clock3,
   Download,
+  Film,
   FolderOpen,
   HardDrive,
   LayoutDashboard,
@@ -13,16 +13,16 @@ import { useI18n } from "../../shared/i18n";
 import { diskLevel } from "../../shared/lib/disk";
 import { formatBytes } from "../../shared/lib/format";
 
-export type View = "overview" | "watch-list" | "history" | "settings" | "help";
+export type View = "overview" | "watch-list" | "recordings" | "settings" | "help";
 
 const items: Array<{
   id: View;
-  label: "overview" | "watchList" | "history" | "settings" | "help";
+  label: "overview" | "watchList" | "recordings" | "settings" | "help";
   icon: typeof LayoutDashboard;
 }> = [
   { id: "overview", label: "overview", icon: LayoutDashboard },
   { id: "watch-list", label: "watchList", icon: ListVideo },
-  { id: "history", label: "history", icon: Clock3 },
+  { id: "recordings", label: "recordings", icon: Film },
   { id: "settings", label: "settings", icon: Settings2 },
   { id: "help", label: "help", icon: CircleHelp },
 ];

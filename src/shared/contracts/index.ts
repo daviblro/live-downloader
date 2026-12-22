@@ -107,6 +107,12 @@ export type UpdateProgress =
   | { event: "progress"; chunkLength: number }
   | { event: "installing" };
 
+export interface DeletedRecordings {
+  deleted: number;
+  /** Still listed because Windows or the user kept the file. */
+  kept: number;
+}
+
 export interface LegacyImportResult {
   imported: number;
   skipped: number;

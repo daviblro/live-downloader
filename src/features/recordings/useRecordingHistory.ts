@@ -22,7 +22,7 @@ async function loadHistory(limit: number): Promise<LoadedHistory> {
 
 /**
  * Loads the history when the page opens and again only when a recording
- * changes, not on every engine event. `jobs` is null until the first load.
+ * changes, not on every engine event. Until then it shows the recent ones.
  */
 export function useRecordingHistory(
   recentJobs: RecordingJob[],
@@ -44,7 +44,6 @@ export function useRecordingHistory(
       })
       .catch((reason) => {
         if (stale) return;
-        setHistory((current) => current ?? { jobs: [], hasMore: false });
         onError(reason);
       });
     return () => {
@@ -53,7 +52,7 @@ export function useRecordingHistory(
   }, [limit, onError, revision, signature]);
 
   return {
-    jobs: isDesktop ? (history?.jobs ?? null) : recentJobs,
+    jobs: history?.jobs ?? recentJobs,
     hasMore: history?.hasMore ?? false,
     loadOlder: () => setLimit((current) => current + chunkSize),
     reload: () => setRevision((current) => current + 1),

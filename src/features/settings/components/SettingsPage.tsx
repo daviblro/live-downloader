@@ -1,5 +1,6 @@
 import { Link2, Save, Unplug } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { Checkbox } from "../../../shared/components/Checkbox";
 import type {
   AppSettings,
   Locale,
@@ -120,7 +121,7 @@ export function SettingsPage({ settings, onSave, onPreview, onDirtyChange }: Set
   }
 
   return (
-    <form className="settings-panel" onSubmit={save}>
+    <form className="page" onSubmit={save}>
       <header className="topbar">
         <div>
           <h1>{t.settings.title}</h1>
@@ -183,8 +184,7 @@ export function SettingsPage({ settings, onSave, onPreview, onDirtyChange }: Set
               <strong>{t.settings.notifications}</strong>
               <small>{t.settings.notificationsDescription}</small>
             </span>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={draft.notificationsEnabled}
               onChange={(event) => update("notificationsEnabled", event.target.checked)}
             />
@@ -278,8 +278,7 @@ export function SettingsPage({ settings, onSave, onPreview, onDirtyChange }: Set
               <strong>{t.settings.startWithWindows}</strong>
               <small>{t.settings.startWithWindowsDescription}</small>
             </span>
-            <input
-              type="checkbox"
+            <Checkbox
               checked={draft.startWithWindows}
               onChange={(event) => update("startWithWindows", event.target.checked)}
             />

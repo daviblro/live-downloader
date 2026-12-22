@@ -9,7 +9,7 @@ export function HelpPage({ onOpenIssues }: HelpPageProps) {
   const { translation: t } = useI18n();
 
   return (
-    <section className="help-view">
+    <section className="page help-view">
       <header className="topbar help-heading">
         <div>
           <h1>{t.help.title}</h1>

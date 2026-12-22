@@ -7,7 +7,7 @@ export const localeOptions: ReadonlyArray<{ value: Locale; nativeName: string }>
 ];
 
 export interface Translation {
-  nav: Record<"overview" | "watchList" | "history" | "settings" | "help", string>;
+  nav: Record<"overview" | "watchList" | "recordings" | "settings" | "help", string>;
   sidebar: {
     primaryNavigation: string;
     recordingPath: string;
@@ -55,6 +55,7 @@ export interface Translation {
     pauseSource: (name: string) => string;
     resumeSource: (name: string) => string;
     removeSource: (name: string) => string;
+    openChannel: (name: string) => string;
   };
   list: {
     title: string;
@@ -66,15 +67,14 @@ export interface Translation {
     noMatchesDescription: string;
     clearFilter: string;
   };
-  history: {
+  recordings: {
     title: string;
     description: string;
     started: string;
     file: string;
-    revealFile: string;
     noFileYet: string;
     fileDeleted: string;
-    clearHistory: string;
+    clearList: string;
     emptyTitle: string;
     emptyDescription: string;
     pagination: string;
@@ -84,12 +84,22 @@ export interface Translation {
     noFile: string;
     result: string;
     duration: (value: string) => string;
-    loading: string;
     searchPlaceholder: string;
     noMatchesTitle: (query: string) => string;
     clearSearch: string;
     showingLatest: (count: number) => string;
     loadOlder: string;
+    open: string;
+    reveal: string;
+    rename: string;
+    delete: string;
+    removeFromList: string;
+    select: (name: string) => string;
+    selectPage: string;
+    selected: (count: number) => string;
+    clearSelection: string;
+    renameTitle: string;
+    fileName: string;
   };
   help: {
     title: string;
@@ -188,8 +198,13 @@ export interface Translation {
     removeBody: string;
     removeRecordingBody: string;
     remove: string;
-    clearHistoryTitle: string;
-    clearHistoryBody: string;
+    clearListTitle: string;
+    clearListBody: string;
+    deleteTitle: (count: number) => string;
+    deleteBody: (files: number, size: string) => string;
+    deleteEntryBody: (count: number) => string;
+    removeRecordingsTitle: (count: number) => string;
+    removeRecordingsBody: string;
     updateTitle: string;
     updateBody: (count: number) => string;
     update: string;
@@ -222,7 +237,10 @@ export interface Translation {
     recordingStartedFor: (name: string) => string;
     recordingFinishedFor: (name: string) => string;
     recordingFailedFor: (name: string) => string;
-    historyCleared: string;
+    listCleared: string;
+    recordingsDeleted: (count: number) => string;
+    recordingsKept: (count: number) => string;
+    recordingsRemoved: (count: number) => string;
     removed: (name: string) => string;
     updated: (name: string) => string;
     monitoringPaused: string;

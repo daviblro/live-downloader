@@ -1,12 +1,13 @@
 import { Pause, Pencil, Play, RefreshCw, Trash2 } from "lucide-react";
 import { Avatar } from "../../../shared/components/Avatar";
 import { RelativeTime } from "../../../shared/components/RelativeTime";
+import { RowActions, type RowAction } from "../../../shared/components/RowActions";
 import { StatusDot } from "../../../shared/components/StatusDot";
 import type { WatchTarget } from "../../../shared/contracts";
 import { useNow } from "../../../shared/hooks/useNow";
-import { localizeRuntimeText, useI18n } from "../../../shared/i18n";
-import { streamHost } from "../../../shared/lib/streamUrl";
+import { localizeRuntimeText, useI18n, type Translation } from "../../../shared/i18n";
 import { displayState } from "../../../shared/lib/targetState";
+import { ChannelLink } from "./ChannelLink";
 
 export interface WatchTargetActions {
   onCheck: (target: WatchTarget) => void;
@@ -18,6 +19,7 @@ export interface WatchTargetActions {
 interface WatchTableProps {
   targets: WatchTarget[];
   monitoring: boolean;
+  onOpenChannel: (target: WatchTarget) => void;
   /** Makes rows selectable, for lists shown beside a detail panel. */
   selection?: { selectedId: string | null; onSelect: (target: WatchTarget) => void };
   /** Adds the last recording and per-row actions, for managing the list. */
@@ -27,7 +29,13 @@ interface WatchTableProps {
 /** States whose reason the user needs in order to act or to stop worrying. */
 const explainedStates = new Set(["Needs attention", "Retrying", "Queued"]);
 
-export function WatchTable({ targets, monitoring, selection, actions }: WatchTableProps) {
+export function WatchTable({
+  targets,
+  monitoring,
+  onOpenChannel,
+  selection,
+  actions,
+}: WatchTableProps) {
   const { translation: t } = useI18n();
   const now = useNow(30_000);
   return (
@@ -70,7 +78,7 @@ export function WatchTable({ targets, monitoring, selection, actions }: WatchTab
                       ) : (
                         <strong>{target.name}</strong>
                       )}
-                      <span>{streamHost(target.url)}</span>
+                      <ChannelLink target={target} onOpen={onOpenChannel} />
                     </div>
                   </div>
                 </td>
@@ -92,7 +100,7 @@ export function WatchTable({ targets, monitoring, selection, actions }: WatchTab
                 )}
                 {actions && (
                   <td className="actions-cell">
-                    <RowActions target={target} {...actions} />
+                    <RowActions items={targetActions(target, actions, t)} />
                   </td>
                 )}
               </tr>
@@ -104,42 +112,31 @@ export function WatchTable({ targets, monitoring, selection, actions }: WatchTab
   );
 }
 
-function RowActions({
-  target,
-  onCheck,
-  onEdit,
-  onToggle,
-  onRemove,
-}: WatchTargetActions & { target: WatchTarget }) {
-  const { translation: t } = useI18n();
-  const items = [
-    { label: t.common.editSource(target.name), icon: Pencil, run: onEdit },
+function targetActions(
+  target: WatchTarget,
+  { onCheck, onEdit, onToggle, onRemove }: WatchTargetActions,
+  t: Translation,
+): RowAction[] {
+  return [
+    { label: t.common.editSource(target.name), icon: Pencil, onRun: () => onEdit(target) },
     {
       label: t.common.checkNow(target.name),
       icon: RefreshCw,
-      run: onCheck,
+      onRun: () => onCheck(target),
       disabled: !target.enabled || target.state === "Recording",
     },
-    target.enabled
-      ? { label: t.common.pauseSource(target.name), icon: Pause, run: onToggle }
-      : { label: t.common.resumeSource(target.name), icon: Play, run: onToggle },
-    { label: t.common.removeSource(target.name), icon: Trash2, run: onRemove, danger: true },
+    {
+      label: target.enabled
+        ? t.common.pauseSource(target.name)
+        : t.common.resumeSource(target.name),
+      icon: target.enabled ? Pause : Play,
+      onRun: () => onToggle(target),
+    },
+    {
+      label: t.common.removeSource(target.name),
+      icon: Trash2,
+      onRun: () => onRemove(target),
+      danger: true,
+    },
   ];
-  return (
-    <div className="row-actions">
-      {items.map(({ label, icon: Icon, run, disabled, danger }) => (
-        <button
-          key={label}
-          type="button"
-          className={`icon-button ${danger ? "danger" : ""}`}
-          aria-label={label}
-          title={label}
-          disabled={disabled}
-          onClick={() => run(target)}
-        >
-          <Icon size={16} aria-hidden="true" />
-        </button>
-      ))}
-    </div>
-  );
 }

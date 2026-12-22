@@ -85,6 +85,7 @@ pub fn run() {
             commands::targets::add_target,
             commands::targets::update_target,
             commands::targets::remove_target,
+            commands::targets::open_channel,
             commands::monitoring::start_engine,
             commands::monitoring::pause_all,
             commands::monitoring::check_target_now,
@@ -101,6 +102,10 @@ pub fn run() {
             commands::legacy::import_legacy,
             commands::recordings::open_download_directory,
             commands::recordings::reveal_recording,
+            commands::recordings::open_recording,
+            commands::recordings::rename_recording,
+            commands::recordings::delete_recordings,
+            commands::recordings::remove_recordings,
             commands::updates::check_for_update,
             commands::updates::install_update
         ])

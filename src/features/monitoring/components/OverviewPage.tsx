@@ -15,6 +15,7 @@ interface OverviewPageProps {
   onAdd: () => void;
   onCheck: (target: WatchTarget) => void;
   onEdit: (target: WatchTarget) => void;
+  onOpenChannel: (target: WatchTarget) => void;
   onImportLegacy: () => void;
   onOpenDownloads: () => void;
   onPauseAll: () => void;
@@ -30,6 +31,7 @@ export function OverviewPage({
   onAdd,
   onCheck,
   onEdit,
+  onOpenChannel,
   onImportLegacy,
   onOpenDownloads,
   onPauseAll,
@@ -139,6 +141,7 @@ export function OverviewPage({
             <WatchTable
               targets={targets}
               monitoring={engine.running}
+              onOpenChannel={onOpenChannel}
               selection={{ selectedId: selected?.id ?? null, onSelect }}
             />
           ) : (
@@ -160,6 +163,7 @@ export function OverviewPage({
           monitoring={engine.running}
           onCheck={onCheck}
           onEdit={onEdit}
+          onOpenChannel={onOpenChannel}
           onToggle={onToggle}
           onStop={onStop}
           onOpen={onOpenDownloads}

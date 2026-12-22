@@ -4,7 +4,7 @@ export const english: Translation = {
   nav: {
     overview: "Overview",
     watchList: "Watch list",
-    history: "History",
+    recordings: "Recordings",
     settings: "Settings",
     help: "Help",
   },
@@ -56,6 +56,7 @@ export const english: Translation = {
     pauseSource: (name) => `Pause ${name}`,
     resumeSource: (name) => `Resume ${name}`,
     removeSource: (name) => `Remove ${name}`,
+    openChannel: (name) => `Open ${name} in the browser`,
   },
   list: {
     title: "Watch list",
@@ -67,30 +68,39 @@ export const english: Translation = {
     noMatchesDescription: "Try a different name, URL, or state.",
     clearFilter: "Clear filter",
   },
-  history: {
-    title: "Recording history",
-    description: "Recent completed, cancelled, and failed recording attempts.",
+  recordings: {
+    title: "Recordings",
+    description: "Watch, rename, and delete your recording files.",
     started: "Started",
     file: "File",
-    revealFile: "Reveal file",
     noFileYet: "No file yet",
     fileDeleted: "File deleted",
-    clearHistory: "Clear history",
-    emptyTitle: "No recording history yet.",
-    emptyDescription: "Completed, cancelled, and failed recordings will appear here.",
-    pagination: "History pages",
+    clearList: "Clear list",
+    emptyTitle: "No recordings yet.",
+    emptyDescription: "Finished and failed recordings will appear here.",
+    pagination: "Recording pages",
     page: (current, total) => `Page ${current} of ${total}`,
     previousPage: "Previous page",
     nextPage: "Next page",
     noFile: "No file",
     result: "Result",
     duration: (value) => `Duration ${value}`,
-    loading: "Loading recording history…",
     searchPlaceholder: "Search by source, file, or result",
     noMatchesTitle: (query) => `No recordings match “${query}”.`,
     clearSearch: "Clear search",
     showingLatest: (count) => `Showing the latest ${count} recordings.`,
     loadOlder: "Load older",
+    open: "Play",
+    reveal: "Show in folder",
+    rename: "Rename",
+    delete: "Delete",
+    removeFromList: "Remove from list",
+    select: (name) => `Select ${name}`,
+    selectPage: "Select all recordings on this page",
+    selected: (count) => `${count} selected`,
+    clearSelection: "Clear selection",
+    renameTitle: "Rename recording",
+    fileName: "File name",
   },
   help: {
     title: "Help",
@@ -198,9 +208,24 @@ export const english: Translation = {
     removeRecordingBody:
       "It is recording right now. Removing it stops the recording. Its recordings and history are kept.",
     remove: "Remove",
-    clearHistoryTitle: "Clear recording history?",
-    clearHistoryBody:
+    clearListTitle: "Clear the recordings list?",
+    clearListBody:
       "This removes every finished entry from the list and cannot be undone. Your recording files and active recordings are kept.",
+    deleteTitle: (count) =>
+      count === 1 ? "Delete this recording?" : `Delete ${count} recordings?`,
+    deleteBody: (files, size) =>
+      files === 1
+        ? `The file (${size}) moves to the Recycle Bin, and the recording leaves this list.`
+        : `${files} files (${size}) move to the Recycle Bin, and the recordings leave this list.`,
+    deleteEntryBody: (count) =>
+      count === 1
+        ? "It has no file. This only removes the entry from the list."
+        : "They have no files. This only removes the entries from the list.",
+    removeRecordingsTitle: (count) =>
+      count === 1
+        ? "Remove 1 recording from the list?"
+        : `Remove ${count} recordings from the list?`,
+    removeRecordingsBody: "The files stay in their folder. The entries cannot be restored.",
     updateTitle: "Update now?",
     updateBody: (count) =>
       `${count} recording${count === 1 ? " is" : "s are"} in progress. Updating stops ${count === 1 ? "it" : "them"} and keeps what was recorded so far.`,
@@ -237,7 +262,15 @@ export const english: Translation = {
     recordingFinishedFor: (name) => `${name}: recording finished.`,
     recordingFailedFor: (name) =>
       `${name}: recording stopped unexpectedly. It will be checked again.`,
-    historyCleared: "Recording history cleared.",
+    listCleared: "Recordings list cleared.",
+    recordingsDeleted: (count) =>
+      count === 1 ? "Recording deleted." : `${count} recordings deleted.`,
+    recordingsKept: (count) =>
+      count === 1 ? "1 recording was not deleted." : `${count} recordings were not deleted.`,
+    recordingsRemoved: (count) =>
+      count === 1
+        ? "Recording removed from the list."
+        : `${count} recordings removed from the list.`,
     removed: (name) => `${name} removed.`,
     updated: (name) => `${name} updated.`,
     monitoringPaused: "Monitoring paused.",

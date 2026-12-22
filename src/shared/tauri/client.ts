@@ -10,6 +10,7 @@ import type {
   AppSettings,
   BootstrapPayload,
   CreateTargetInput,
+  DeletedRecordings,
   EngineSummary,
   LegacyImportResult,
   PathKind,
@@ -49,6 +50,13 @@ export const api = {
     invoke<string | null>("pick_path", { kind, current }),
   openDownloads: () => invoke<void>("open_download_directory"),
   openUrl: (url: string) => openUrl(url),
+  openChannel: (id: string) => invoke<void>("open_channel", { id }),
+  openRecording: (jobId: string) => invoke<void>("open_recording", { jobId }),
+  renameRecording: (jobId: string, name: string) =>
+    invoke<void>("rename_recording", { jobId, name }),
+  deleteRecordings: (jobIds: string[]) =>
+    invoke<DeletedRecordings>("delete_recordings", { jobIds }),
+  removeRecordings: (jobIds: string[]) => invoke<number>("remove_recordings", { jobIds }),
   revealRecording: (jobId: string) => invoke<void>("reveal_recording", { jobId }),
   checkForUpdate: () => invoke<UpdateCheck>("check_for_update"),
   installUpdate: (onProgress: (progress: UpdateProgress) => void) => {

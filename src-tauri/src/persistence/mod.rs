@@ -431,6 +431,28 @@ impl Database {
             .map_err(|error| error.to_string())
     }
 
+    /// Removes finished recordings from the list. Active ones are left alone.
+    pub fn remove_jobs(&self, ids: &[&str]) -> Result<usize, String> {
+        let mut connection = self
+            .connection
+            .lock()
+            .map_err(|_| "Database lock poisoned".to_owned())?;
+        let transaction = connection
+            .transaction()
+            .map_err(|error| error.to_string())?;
+        let mut removed = 0;
+        for id in ids {
+            removed += transaction
+                .execute(
+                    "DELETE FROM recording_jobs WHERE id = ?1 AND state != 'Recording'",
+                    params![id],
+                )
+                .map_err(|error| error.to_string())?;
+        }
+        transaction.commit().map_err(|error| error.to_string())?;
+        Ok(removed)
+    }
+
     pub fn recover_interrupted_jobs(&self) -> Result<usize, String> {
         let mut connection = self
             .connection
@@ -845,6 +867,18 @@ mod tests {
         let active_job = database
             .create_job(&target.id, None)
             .expect("active job should start");
+        let removable_job = database
+            .create_job(&target.id, None)
+            .expect("another job should start");
+        database
+            .finish_job(&removable_job.id, "Failed", "yt-dlp error", None)
+            .expect("another job should finish");
+        assert_eq!(
+            database
+                .remove_jobs(&[&removable_job.id, &active_job.id, "unknown"])
+                .expect("finished job should be removed"),
+            1
+        );
         assert_eq!(database.clear_history().expect("history should clear"), 1);
         let remaining = database.list_jobs(10).expect("active jobs should remain");
         assert_eq!(remaining.len(), 1);

@@ -7,9 +7,9 @@ import type { RecordingJob, WatchTarget } from "../../../shared/contracts";
 import { useNow } from "../../../shared/hooks/useNow";
 import { localizeRuntimeText, useI18n } from "../../../shared/i18n";
 import { formatBytes, formatDuration } from "../../../shared/lib/format";
-import { streamHost } from "../../../shared/lib/streamUrl";
 import { displayState } from "../../../shared/lib/targetState";
 import { api, isDesktop } from "../../../shared/tauri/client";
+import { ChannelLink } from "../../watch-targets/components/ChannelLink";
 
 interface InspectorProps {
   target: WatchTarget | null;
@@ -17,6 +17,7 @@ interface InspectorProps {
   monitoring: boolean;
   onCheck: (target: WatchTarget) => void;
   onEdit: (target: WatchTarget) => void;
+  onOpenChannel: (target: WatchTarget) => void;
   onToggle: (target: WatchTarget) => void;
   onStop: (jobId: string) => void;
   onOpen: () => void;
@@ -28,6 +29,7 @@ export function Inspector({
   monitoring,
   onCheck,
   onEdit,
+  onOpenChannel,
   onToggle,
   onStop,
   onOpen,
@@ -46,7 +48,7 @@ export function Inspector({
         <Avatar label={target.name} colorKey={target.id} imageUrl={target.avatarUrl} />
         <div>
           <h2 id="inspector-title">{target.name}</h2>
-          <span>{streamHost(target.url)}</span>
+          <ChannelLink target={target} onOpen={onOpenChannel} />
         </div>
       </div>
       <StatusDot state={displayState(target, monitoring)} />

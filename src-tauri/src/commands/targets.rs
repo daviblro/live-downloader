@@ -1,4 +1,5 @@
 use tauri::State;
+use tauri_plugin_opener::OpenerExt;
 
 use crate::{
     app::AppState,
@@ -72,4 +73,24 @@ pub async fn update_target(
 pub async fn remove_target(id: String, state: State<'_, AppState>) -> Result<(), String> {
     state.engine.cancel_target(&id);
     state.database.remove_target(&id)
+}
+
+/// Opens a watched channel in the default browser. Only stored addresses are
+/// accepted, so the web view cannot ask for arbitrary ones.
+#[tauri::command]
+pub async fn open_channel(
+    id: String,
+    app: tauri::AppHandle,
+    state: State<'_, AppState>,
+) -> Result<(), String> {
+    let target = state
+        .database
+        .target(&id)?
+        .ok_or_else(|| "That stream no longer exists.".to_owned())?;
+    if !is_http_url(&target.url) {
+        return Err("Enter an absolute HTTP or HTTPS stream URL.".to_owned());
+    }
+    app.opener()
+        .open_url(target.url, None::<&str>)
+        .map_err(|error| format!("Could not open the browser: {error}"))
 }

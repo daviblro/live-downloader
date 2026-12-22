@@ -33,6 +33,7 @@ describe("WatchTable", () => {
     render(
       <I18nProvider locale="en">
         <WatchTable
+          onOpenChannel={vi.fn()}
           targets={[target]}
           monitoring
           actions={{ onCheck, onEdit, onToggle, onRemove }}
@@ -56,12 +57,36 @@ describe("WatchTable", () => {
     const onSelect = vi.fn();
     render(
       <I18nProvider locale="en">
-        <WatchTable targets={[target]} monitoring selection={{ selectedId: null, onSelect }} />
+        <WatchTable
+          onOpenChannel={vi.fn()}
+          targets={[target]}
+          monitoring
+          selection={{ selectedId: null, onSelect }}
+        />
       </I18nProvider>,
     );
     await user.tab();
     await user.keyboard("{Enter}");
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(target);
+  });
+
+  it("opens a channel without selecting its row", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onOpenChannel = vi.fn();
+    render(
+      <I18nProvider locale="en">
+        <WatchTable
+          targets={[target]}
+          monitoring
+          onOpenChannel={onOpenChannel}
+          selection={{ selectedId: null, onSelect }}
+        />
+      </I18nProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: "Open Example in the browser" }));
+    expect(onOpenChannel).toHaveBeenCalledExactlyOnceWith(target);
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("explains why a source needs attention, in the user's language", () => {
@@ -72,7 +97,7 @@ describe("WatchTable", () => {
     };
     render(
       <I18nProvider locale="pt-BR">
-        <WatchTable targets={[failing]} monitoring />
+        <WatchTable onOpenChannel={vi.fn()} targets={[failing]} monitoring />
       </I18nProvider>,
     );
     expect(
@@ -83,7 +108,7 @@ describe("WatchTable", () => {
   it("does not show sources as watched while monitoring is paused", () => {
     render(
       <I18nProvider locale="en">
-        <WatchTable targets={[target]} monitoring={false} />
+        <WatchTable onOpenChannel={vi.fn()} targets={[target]} monitoring={false} />
       </I18nProvider>,
     );
     expect(screen.getByText("Paused")).toBeInTheDocument();

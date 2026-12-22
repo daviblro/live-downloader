@@ -3,7 +3,8 @@ import { useCallback, useEffect, useState } from "react";
 import { ToastContainer, toast, type Theme } from "react-toastify";
 import { HelpPage } from "../features/help/components/HelpPage";
 import { OverviewPage } from "../features/monitoring/components/OverviewPage";
-import { HistoryPage } from "../features/recordings/components/HistoryPage";
+import { RecordingsPage } from "../features/recordings/components/RecordingsPage";
+import { useRecordingActions } from "../features/recordings/useRecordingActions";
 import { SettingsPage } from "../features/settings/components/SettingsPage";
 import {
   ReleaseNotice,
@@ -135,6 +136,13 @@ function Workspace({
       await refresh();
     }, success);
 
+  const { actions: recordingActions, renameDialog } = useRecordingActions({
+    confirm,
+    attempt,
+    refresh,
+    updatePreview,
+  });
+
   const updatePreviewTarget = (id: string, changes: Partial<WatchTarget>) =>
     updatePreview((current) => ({
       ...current,
@@ -203,9 +211,10 @@ function Workspace({
     void attempt(async () => {
       if (isDesktop) await api.openDownloads();
     });
-  const revealRecording = (jobId: string) =>
+  const openChannel = (target: WatchTarget) =>
     void attempt(async () => {
-      if (isDesktop) await api.revealRecording(jobId);
+      if (isDesktop) await api.openChannel(target.id);
+      else window.open(target.url, "_blank", "noopener,noreferrer");
     });
 
   const installUpdate = async () => {
@@ -277,23 +286,6 @@ function Workspace({
       if (isDesktop) await api.stopRecording(jobId);
     }, t.toast.recordingStopping);
 
-  const clearHistory = async () => {
-    const confirmed = await confirm({
-      title: t.confirm.clearHistoryTitle,
-      body: t.confirm.clearHistoryBody,
-      confirmLabel: t.history.clearHistory,
-    });
-    if (!confirmed) return false;
-    return run(async () => {
-      if (isDesktop) await api.clearHistory();
-      else
-        updatePreview((current) => ({
-          ...current,
-          jobs: current.jobs.filter((job) => job.state === "Recording"),
-        }));
-    }, t.toast.historyCleared);
-  };
-
   const removeTarget = async (target: WatchTarget) => {
     const confirmed = await confirm({
       title: t.confirm.removeTitle(target.name),
@@ -353,6 +345,7 @@ function Workspace({
       return;
     onAppearancePreview(() => ({}));
     setView(nextView);
+    document.documentElement.scrollTop = 0;
   };
 
   const edit = (target: WatchTarget) => setDialog({ target });
@@ -385,6 +378,7 @@ function Workspace({
               onAdd={() => setDialog({})}
               onCheck={checkNow}
               onEdit={edit}
+              onOpenChannel={openChannel}
               onImportLegacy={() => void importLegacy()}
               onOpenDownloads={openDownloads}
               onPauseAll={() => void pauseAll()}
@@ -400,6 +394,7 @@ function Workspace({
             targets={targets}
             monitoring={engine.running}
             onAdd={() => setDialog({})}
+            onOpenChannel={openChannel}
             actions={{
               onCheck: checkNow,
               onEdit: edit,
@@ -408,13 +403,12 @@ function Workspace({
             }}
           />
         )}
-        {view === "history" && (
-          <HistoryPage
+        {view === "recordings" && (
+          <RecordingsPage
             recentJobs={payload.jobs}
-            onClear={clearHistory}
+            actions={recordingActions}
             onError={showError}
             onOpenDownloads={openDownloads}
-            onReveal={revealRecording}
           />
         )}
         {view === "settings" && (
@@ -436,6 +430,7 @@ function Workspace({
           }
         />
       )}
+      {renameDialog}
       {confirmation}
     </div>
   );
