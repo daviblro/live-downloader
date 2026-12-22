@@ -80,77 +80,43 @@ jobs:
       - name: Build NSIS installer
         run: pnpm exec tauri build --bundles nsis
 
-      # The app was first called "Live Downloader" (up to 1.5.0), then "DB Live
-      # Downloader". The renamed app must replace either one instead of being
-      # installed next to it, and keep the user's data.
-      - name: Check the upgrade from earlier names
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $uninstall = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
-          $vendor = "HKCU:\Software\livedownloader"
-          $run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
-          $programs = [Environment]::GetFolderPath("Programs")
-          $folder = "$env:LOCALAPPDATA\Live Downloader"
-          $app = "$folder\live-downloader.exe"
-          $marker = "$folder\Live Downloader\data\marker.txt"
-          function Install($installer, $arguments) {
-            $process = Start-Process $installer $arguments -PassThru
-            if (-not $process.WaitForExit(180000)) { throw "$installer did not finish." }
-            if ($process.ExitCode -ne 0) { throw "$installer failed: $($process.ExitCode)" }
-          }
-          function Assert($what, $condition) {
-            if (-not $condition) { throw "Failed: $what" }
-            Write-Host "ok: $what"
-          }
-
-          gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
-          $oldInstaller = (Get-Item old-release/*-setup.exe).FullName
-          $newInstaller = (Get-Item src-tauri/target/release/bundle/nsis/SimpleStreamRec_*_x64-setup.exe).FullName
-
-          foreach ($oldName in "Live Downloader", "DB Live Downloader") {
-            Write-Host "Upgrading from $oldName"
-            Install $oldInstaller "/S"
-            if ($oldName -ne "Live Downloader") {
-              # No release has this name, so give the installed app its entries.
-              Rename-Item "$uninstall\Live Downloader" $oldName
-              Rename-Item "$vendor\Live Downloader" $oldName
-              Rename-Item "$programs\Live Downloader.lnk" "$oldName.lnk"
-            }
-            Assert "the old version is installed" (Test-Path "$uninstall\$oldName")
-            New-Item -ItemType Directory (Split-Path $marker) -Force | Out-Null
-            Set-Content $marker "keep"
-            Set-ItemProperty $run $oldName "$app --background"
-
-            # The flags used by the in-app updater, without restarting the app.
-            Install $newInstaller "/P /UPDATE"
-            $entry = Get-ItemProperty "$uninstall\SimpleStreamRec"
-            Assert "the update stays in the same folder" ($entry.InstallLocation -eq "`"$folder`"")
-            Assert "no second folder is left" (-not (Test-Path "$env:LOCALAPPDATA\SimpleStreamRec"))
-            Assert "the old entry is gone" (-not (Test-Path "$uninstall\$oldName"))
-            Assert "the Start menu shortcut is renamed" (
-              (Test-Path "$programs\SimpleStreamRec.lnk") -and
-              -not (Test-Path "$programs\$oldName.lnk"))
-            Assert "user data is kept" (Test-Path $marker)
-
-            $process = Start-Process $app "--background" -PassThru
-            for ($i = 0; $i -lt 30 -and (Get-Item $run).GetValue($oldName); $i++) { Start-Sleep 1 }
-            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
-            Assert "the startup entry is renamed" (
-              (Get-Item $run).GetValue("SimpleStreamRec") -and
-              -not (Get-Item $run).GetValue($oldName))
-
-            Install "$folder\uninstall.exe" "/S _?=$folder"
-            Assert "uninstalling removes the app" (
-              -not (Test-Path "$uninstall\SimpleStreamRec") -and -not (Test-Path $app))
-            Assert "uninstalling keeps user data" (Test-Path $marker)
-          }
-
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
           name: simple-stream-rec-windows-x64
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
+          retention-days: 7
+
+  # The app was first called "Live Downloader" (up to 1.5.0), then "DB Live
+  # Downloader". The renamed app must replace either one instead of being
+  # installed next to it, and keep the user's data.
+  upgrade:
+    name: Upgrade from earlier names
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: simple-stream-rec-windows-x64
+          path: new-release
+
+      - name: Install 1.5.0 and upgrade it
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
+          ./.github/scripts/check-upgrade.ps1 (Get-Item old-release/*.exe) (Get-Item new-release/SimpleStreamRec_*_x64-setup.exe)
+
+      - name: Keep a screenshot of a stuck installer
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: upgrade-failure
+          path: upgrade-failure.png
+          if-no-files-found: ignore
           retention-days: 7
