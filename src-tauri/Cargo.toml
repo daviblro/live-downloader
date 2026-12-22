@@ -1,6 +1,6 @@
 [package]
 name = "live-downloader"
-version = "1.5.0"
+version = "1.6.0"
 description = "Records live streams automatically when they go live"
 license = "MIT"
 repository = "https://github.com/daviblro/live-downloader"
