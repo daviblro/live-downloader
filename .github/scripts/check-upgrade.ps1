@@ -51,6 +51,7 @@ foreach ($oldName in "Live Downloader", "DB Live Downloader") {
   Assert "the old version is installed" (Test-Path "$uninstall\$oldName")
   New-Item -ItemType Directory (Split-Path $marker) -Force | Out-Null
   Set-Content $marker "keep"
+  if (-not (Test-Path $run)) { New-Item $run | Out-Null }
   Set-ItemProperty $run $oldName "$app --background"
 
   # The flags used by the in-app updater, without restarting the app.
