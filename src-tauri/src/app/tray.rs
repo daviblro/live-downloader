@@ -22,21 +22,21 @@ struct TrayText {
 const fn tray_text(locale: Locale) -> TrayText {
     match locale {
         Locale::English => TrayText {
-            show: "Open Live Downloader",
+            show: "Open SimpleStreamRec",
             pause: "Pause monitoring and stop recordings",
             resume: "Resume monitoring",
             downloads: "Open downloads",
-            quit: "Exit Live Downloader",
-            hidden_title: "Live Downloader is still running",
+            quit: "Exit SimpleStreamRec",
+            hidden_title: "SimpleStreamRec is still running",
             hidden_body: "It keeps monitoring and recording from the system tray. To stop it, right-click the tray icon and choose Exit.",
         },
         Locale::PortugueseBrazil => TrayText {
-            show: "Abrir o Live Downloader",
+            show: "Abrir o SimpleStreamRec",
             pause: "Pausar monitoramento e parar gravações",
             resume: "Retomar monitoramento",
             downloads: "Abrir downloads",
-            quit: "Sair do Live Downloader",
-            hidden_title: "O Live Downloader continua em execução",
+            quit: "Sair do SimpleStreamRec",
+            hidden_title: "O SimpleStreamRec continua em execução",
             hidden_body: "Ele continua monitorando e gravando na bandeja do sistema. Para encerrar, clique com o botão direito no ícone da bandeja e escolha Sair.",
         },
     }
@@ -126,7 +126,7 @@ pub fn build_tray(app: &tauri::App) -> tauri::Result<()> {
 
     TrayIconBuilder::with_id("main-tray")
         .icon(icon)
-        .tooltip("Live Downloader")
+        .tooltip("SimpleStreamRec")
         .menu(&menu)
         .show_menu_on_left_click(false)
         .on_menu_event(|app, event| match event.id.as_ref() {

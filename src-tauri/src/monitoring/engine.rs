@@ -623,7 +623,7 @@ impl RecordingEngine {
         };
         let job = self.database.create_job(&target.id, None)?;
         let output_path_receipt =
-            std::env::temp_dir().join(format!("live-downloader-{}.path", job.id));
+            std::env::temp_dir().join(format!("simple-stream-rec-{}.path", job.id));
         let _ = std::fs::remove_file(&output_path_receipt);
         let mut args = vec![
             "--no-cache".to_owned(),
@@ -1305,7 +1305,7 @@ mod tests {
     #[test]
     fn reads_and_removes_the_final_output_path_receipt() {
         let directory = std::env::temp_dir().join(format!(
-            "live-downloader-output-test-{}",
+            "simple-stream-rec-output-test-{}",
             uuid::Uuid::new_v4()
         ));
         std::fs::create_dir_all(&directory).expect("temp directory should be created");
@@ -1367,8 +1367,10 @@ mod tests {
     }
 
     fn temporary_directory(label: &str) -> PathBuf {
-        let directory =
-            std::env::temp_dir().join(format!("live-downloader-{label}-{}", uuid::Uuid::new_v4()));
+        let directory = std::env::temp_dir().join(format!(
+            "simple-stream-rec-{label}-{}",
+            uuid::Uuid::new_v4()
+        ));
         std::fs::create_dir_all(&directory).expect("temp directory should be created");
         directory
     }

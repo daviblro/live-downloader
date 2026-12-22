@@ -109,13 +109,8 @@ input[type="checkbox"]:disabled {
   font-weight: 730;
 }
 .brand-mark {
-  display: grid;
-  place-items: center;
-  width: 25px;
-  height: 25px;
-  color: #fff;
-  background: var(--blue);
-  border-radius: 8px;
+  width: 30px;
+  height: 30px;
 }
 .brand-mark,
 .nav-item svg {

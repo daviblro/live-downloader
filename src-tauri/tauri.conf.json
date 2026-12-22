@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Live Downloader",
+  "productName": "SimpleStreamRec",
   "version": "../package.json",
   "identifier": "app.livedownloader.desktop",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Live Downloader",
+        "title": "SimpleStreamRec",
         "width": 1360,
         "height": 860,
         "minWidth": 980,
@@ -31,8 +31,10 @@
     "active": true,
     "targets": ["nsis"],
     "icon": ["icons/icon.ico", "icons/icon.png"],
-    "shortDescription": "Record authorised live streams automatically",
-    "longDescription": "A local Windows application that monitors approved stream URLs and records them when live.",
+    "shortDescription": "Records live streams automatically when they go live",
+    "longDescription": "A free Windows app that watches Twitch, YouTube, Kick and other channels and records their live streams automatically.",
+    "homepage": "https://github.com/daviblro/live-downloader",
+    "license": "MIT",
     "externalBin": ["binaries/yt-dlp", "binaries/ffmpeg", "binaries/ffprobe"],
     "resources": [
       "resources/third-party/ffmpeg/LICENSE",
@@ -45,7 +47,7 @@
       "nsis": {
         "installMode": "currentUser",
         "installerHooks": "./windows/hooks.nsh",
-        "displayLanguageSelector": true,
+        "displayLanguageSelector": false,
         "languages": ["English"]
       }
     }

@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-Security fixes are provided for the latest published Live Downloader release.
+Security fixes are provided for the latest published SimpleStreamRec release.
 
 ## Reporting a vulnerability
 

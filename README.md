@@ -1,106 +1,107 @@
-# Live Downloader
+<p align="center">
+  <img src="docs/branding/icon.png" width="96" alt="SimpleStreamRec icon">
+</p>
 
-Live Downloader is a Windows desktop app for monitoring authorised live-stream
-URLs and recording them locally when they become available. It runs quietly in
-the system tray, supports automatic startup, and keeps the watch list and
-recording history on the device.
+<h1 align="center">SimpleStreamRec: automatic live stream recorder for Windows</h1>
 
-The installer includes `yt-dlp`, FFmpeg, and FFprobe. No separate media-tool
-installation or PATH setup is required.
+<p align="center">
+  Free, open-source Twitch, YouTube and Kick recorder. It watches your channels from the system tray
+  and records each live stream to your PC when it starts. yt-dlp and FFmpeg are included.
+</p>
 
-## Install
+<p align="center">
+  <sub>Formerly DB Live Downloader (originally Live Downloader)</sub>
+</p>
 
-1. Open the [GitHub Releases page](https://github.com/daviblro/live-downloader/releases).
-2. Download the latest `*_x64-setup.exe` installer.
-3. Run the installer, then start **Live Downloader** from the Start menu.
-4. Select **Add stream**, give the source a name, and enter an authorised HTTP or
-   HTTPS stream URL.
+<p align="center">
+  <a href="https://github.com/daviblro/live-downloader/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/daviblro/live-downloader?label=download"></a>
+  <a href="https://github.com/daviblro/live-downloader/releases"><img alt="Downloads" src="https://img.shields.io/github/downloads/daviblro/live-downloader/total"></a>
+  <a href="https://github.com/daviblro/live-downloader/actions/workflows/validate.yml"><img alt="Build status" src="https://github.com/daviblro/live-downloader/actions/workflows/validate.yml/badge.svg?branch=main"></a>
+  <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-0078D4">
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-green"></a>
+</p>
 
-The installer is per-user and normally does not request administrator access. If
-Microsoft WebView2 is not already installed, Windows downloads it during setup.
+<p align="center">
+  <img src="docs/branding/simplestreamrec-overview.png" width="860" alt="SimpleStreamRec recording a live stream while watching other channels">
+</p>
 
-## Using the app
+## Download
 
-- Keep sources in the **Watch list** and use **Pause all** when you want to stop
-  monitoring.
-- Click a channel's site name to open the channel in your browser.
-- Play, rename, or delete recording files under **Recordings**. Deleted files go to
-  the Recycle Bin.
-- Configure the download folder, monitoring limits, notifications, appearance,
-  and **Start with Windows** under **Settings**. If reinstalling removes
-  the Windows startup entry, the app restores it the next time it opens.
-- Optionally select **Connect Twitch** under **Settings** to use Twitch channel
-  profile pictures. Monitoring and recording continue to work without a Twitch
-  connection.
-- Recordings use `channel - mm-dd-yyyy hh-mm-ss.ext` in English and
-  `channel - dd-mm-yyyy hh-mm-ss.ext` in Portuguese, with Windows-safe separators.
-- **Stop recording** ends the current broadcast's recording; the source is not
-  recorded again until it goes offline or you select **Check now**. If a
-  recording drops unexpectedly, the source is re-checked within seconds so the
-  recording resumes in a new file.
-- A stopped or interrupted recording is kept as a playable `.ts` file instead of
-  an unfinished `.part` file. Recording does not start when less than 1 GB is
-  free on the recording drive.
-- Closing the window keeps the recorder available in the system tray; choose
-  **Exit Live Downloader** from the tray menu to stop it completely. The first
-  time, a notification says that recording continues in the tray.
-- **Settings** sets the download folder, how often sources are checked (in
-  minutes), and an optional yt-dlp program to use instead of the included one.
-- Pausing a source or all monitoring also stops its active recordings, so the
-  app asks first.
-- The app checks GitHub Releases at launch and every six hours, and shows a notice when
-  a newer version is available. Select **Update now** to download, verify, and
-  install it in place; Live Downloader restarts afterwards. Active recordings are
-  stopped first and the footage recorded so far is kept. Releases published
-  without updater signatures fall back to a link to the installer on GitHub
-  Releases.
+**[Download the latest SimpleStreamRec for Windows](https://github.com/daviblro/live-downloader/releases/latest)**
 
-Only record streams you are authorised to capture. See
-[third-party notices](THIRD_PARTY_NOTICES.md) for bundled-component licensing.
+1. Download the file ending in `_x64-setup.exe` and run it. It normally needs no administrator access.
+2. Open **SimpleStreamRec** from the Start menu.
+3. Select **Add stream** and paste a channel URL, such as `https://www.twitch.tv/example`.
 
-## In-app updates for releases
+There is nothing else to install or set up. After that, the app updates itself from this repository.
 
-The in-app updater uses only GitHub Releases. Each signed release publishes the
-installer, its `.sig` signature, and a `latest.json` manifest; the app reads
-`releases/latest/download/latest.json`, verifies the installer signature with a
-public key compiled into the app, and refuses an installer signed for a
-different version.
+**Requirements:** Windows 10 or 11, 64-bit.
 
-To enable it, generate an updater key pair once (keep the private key and its
-password backed up: without them, existing installs can no longer update):
+The installer has no code-signing certificate yet, so Windows SmartScreen may warn about an unknown publisher. Check that
+you downloaded it from this repository, then select **More info › Run anyway**.
 
-```powershell
-pnpm tauri signer generate -w "$HOME\.tauri\live-downloader.key"
-```
+## Features
 
-Then add these to the repository under **Settings → Secrets and variables →
-Actions**:
+- **Auto-record streams**: checks your channels on a schedule and starts recording when one goes live.
+- **Twitch, YouTube, Kick** and the other live sites that [yt-dlp](https://github.com/yt-dlp/yt-dlp) supports.
+- **Several recordings at once**, with a limit you choose. Other live channels wait in a queue for a free slot.
+- **Recovers from interruptions**: if a stream drops, it is checked again within seconds and continues in a new file.
+  Stopped recordings are kept as playable `.ts` files.
+- **Runs in the background** from the system tray, and can start with Windows.
+- **Recordings page** to play, find, rename and delete files. Deleted files go to the Recycle Bin.
+- **Live status**: elapsed time, recorded size, low disk space warnings, and the reason a channel needs attention.
+- **Notifications**, light and dark themes, English and Brazilian Portuguese.
+- **Private**: your watch list and recordings stay on your PC. No ads, no account.
 
-| Name                                 | Kind     | Value                                 |
-| ------------------------------------ | -------- | ------------------------------------- |
-| `TAURI_SIGNING_PRIVATE_KEY`          | Secret   | Contents of `live-downloader.key`     |
-| `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` | Secret   | The password chosen during generation |
-| `LIVE_DOWNLOADER_UPDATER_PUBKEY`     | Variable | Contents of `live-downloader.key.pub` |
+## FAQ
 
-The release workflow signs the installer and publishes the manifest when these
-are configured, and fails if only one of the key halves is present. Without
-them, releases are published as before and the app shows the manual update
-notice. To build a signed installer locally, set the same three environment
-variables, run `node scripts/write-updater-config.mjs src-tauri/target/updater.conf.json`,
-then `pnpm exec tauri build --bundles nsis --config src-tauri/target/updater.conf.json`.
+**Is SimpleStreamRec free?** Yes. It is open source under the MIT License, with no ads or paid tier.
 
-## Twitch integration for builds
+**How do I record a Twitch stream automatically?** Add the channel URL once and leave the app running, even only in the
+tray. It records each new broadcast by itself.
 
-Twitch connection uses the public Device Code Flow and does not embed a client
-secret. Register a public application in the Twitch Developer Console, then set
-`TWITCH_CLIENT_ID` while compiling the Tauri application:
+**Can it record YouTube live streams?** Yes. Add the channel's `/live` address, such as
+`https://www.youtube.com/@example/live`, or the URL of one livestream.
+
+**Does it record from the beginning of the stream?** It records from the moment it finds the stream live. Set a shorter
+check interval in **Settings** to miss less of the start.
+
+**Do I need a Twitch account?** No. Connecting one is optional and only adds channel profile pictures.
+
+**Where are the recordings saved?** In your Downloads folder by default. You can change the folder in **Settings**.
+
+**What happens when I close the window?** The app keeps recording from the system tray. Use **Exit SimpleStreamRec** in
+the tray menu to stop it completely.
+
+**I had DB Live Downloader or Live Downloader installed. What changes?** Only the name and icon. SimpleStreamRec is the
+same app: the update replaces the old version and keeps your watch list, settings, recordings and Twitch connection.
+
+## Build from source
+
+With Node.js 24, pnpm and the Rust MSVC toolchain on Windows:
 
 ```powershell
-$env:TWITCH_CLIENT_ID = "your-public-client-id"
-pnpm exec tauri build
+pnpm install --frozen-lockfile
+pnpm sidecars:fetch
+pnpm dev:tauri
 ```
 
-Release and validation workflows read the same value from a repository-level
-GitHub Actions variable named `TWITCH_CLIENT_ID`, falling back to a secret with
-the same name. If both are absent, the app builds normally and shows the optional
-Twitch connection as unavailable.
+SimpleStreamRec is written in Rust and TypeScript with Tauri 2 and React. See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how it works and [docs/RELEASING.md](docs/RELEASING.md) for builds,
+signing and releases.
+
+## Reporting a problem
+
+[Open an issue](https://github.com/daviblro/live-downloader/issues/new/choose) with the app version, the streaming site
+and the error message. Report security problems privately, as described in [SECURITY.md](SECURITY.md).
+
+## License
+
+SimpleStreamRec is released under the [MIT License](LICENSE): use, change and share it freely. The installer also
+includes separate programs under their own licenses: yt-dlp (Unlicense) and FFmpeg (GPL version 3). See the
+[third-party notices](THIRD_PARTY_NOTICES.md).
+
+---
+
+Only record streams you have permission to capture. SimpleStreamRec is an independent project and is not affiliated
+with Twitch, YouTube or Kick.

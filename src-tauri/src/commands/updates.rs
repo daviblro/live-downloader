@@ -86,7 +86,7 @@ pub async fn install_update(
         .check()
         .await
         .map_err(|error| format!("Could not check for updates: {error}"))?
-        .ok_or_else(|| "Live Downloader is already up to date.".to_owned())?;
+        .ok_or_else(|| "SimpleStreamRec is already up to date.".to_owned())?;
 
     let mut started = false;
     let bytes = update

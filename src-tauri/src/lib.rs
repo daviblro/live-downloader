@@ -22,6 +22,7 @@ use tauri::{Manager, WindowEvent};
 use twitch::TwitchService;
 
 fn application_data_directory() -> Result<PathBuf, String> {
+    // The app's original name: changing it would leave existing data behind.
     directories::ProjectDirs::from("app", "Live Downloader", "Live Downloader")
         .map(|directories| directories.data_local_dir().to_path_buf())
         .ok_or_else(|| "Windows application data directory is unavailable.".to_owned())
@@ -122,7 +123,7 @@ pub fn run() {
 
     builder
         .build(tauri::generate_context!())
-        .expect("error while building Live Downloader")
+        .expect("error while building SimpleStreamRec")
         .run(|app, event| {
             if let tauri::RunEvent::Exit = event {
                 // Recorder children (yt-dlp and its FFmpeg process) would

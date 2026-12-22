@@ -1,6 +1,5 @@
 import {
   CircleHelp,
-  Download,
   Film,
   FolderOpen,
   HardDrive,
@@ -12,6 +11,7 @@ import type { DiskUsage } from "../../shared/contracts";
 import { useI18n } from "../../shared/i18n";
 import { diskLevel } from "../../shared/lib/disk";
 import { formatBytes } from "../../shared/lib/format";
+import appIcon from "./app-icon.png";
 
 export type View = "overview" | "watch-list" | "recordings" | "settings" | "help";
 
@@ -56,11 +56,9 @@ export function Sidebar({
   return (
     <aside className="sidebar">
       <div className="brand">
-        <span className="brand-mark">
-          <Download size={17} aria-hidden="true" />
-        </span>
+        <img className="brand-mark" src={appIcon} alt="" />
         <span>
-          Live <strong>Downloader</strong>
+          SimpleStream<strong>Rec</strong>
         </span>
       </div>
       <nav aria-label={t.sidebar.primaryNavigation}>

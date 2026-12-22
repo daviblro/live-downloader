@@ -99,7 +99,7 @@ jobs:
       - name: Publish installer to GitHub Releases
         uses: softprops/action-gh-release@v3
         with:
-          name: Live Downloader ${{ github.ref_name }}
+          name: SimpleStreamRec ${{ github.ref_name }}
           generate_release_notes: true
           files: release-assets/*
           fail_on_unmatched_files: true

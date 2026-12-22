@@ -1,6 +1,6 @@
 # Architecture
 
-Live Downloader is one Tauri application. React owns presentation and user interaction; Rust owns persistence, monitoring, sidecars, platform integration, and validation.
+SimpleStreamRec is one Tauri application. React owns presentation and user interaction; Rust owns persistence, monitoring, sidecars, platform integration, and validation.
 
 ## Frontend
 

@@ -1,5 +1,8 @@
 # Third-party notices
 
+SimpleStreamRec itself is released under the [MIT License](LICENSE). The
+programs below are separate works under their own licenses.
+
 ## yt-dlp
 
 The Windows installer packages `yt-dlp` version `2026.06.09` as a managed

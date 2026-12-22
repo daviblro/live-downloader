@@ -32,12 +32,12 @@ export const portugueseBrazil: Translation = {
     servicePaused: "Serviço pausado",
     authorisedOnly: "Somente streams autorizadas",
     notScheduled: "Não agendado",
-    starting: "Iniciando o Live Downloader…",
+    starting: "Iniciando o SimpleStreamRec…",
     noRecordingsRunning:
       "Nenhuma gravação no momento. Uma começa quando uma fonte monitorada entra ao vivo.",
     noRecordingsPaused:
       "O monitoramento está pausado. Retome-o para gravar quando uma fonte entrar ao vivo.",
-    startFailedTitle: "O Live Downloader não conseguiu carregar seus dados",
+    startFailedTitle: "O SimpleStreamRec não conseguiu carregar seus dados",
     startFailedBody:
       "Sua lista e suas gravações não foram alteradas. Tente novamente ou reinicie o aplicativo se o problema continuar.",
     retry: "Tentar novamente",
@@ -111,7 +111,7 @@ export const portugueseBrazil: Translation = {
     openIssue: "Abrir uma issue",
     youtubeTitle: "O app suporta lives do YouTube?",
     youtubeBody:
-      "Sim. Adicione uma live autorizada do YouTube ou a URL /live de um canal, e o Live Downloader vai monitorá-la como qualquer outra stream compatível.",
+      "Sim. Adicione uma live autorizada do YouTube ou a URL /live de um canal, e o SimpleStreamRec vai monitorá-la como qualquer outra stream compatível.",
     startTitle: "Quando a gravação começa?",
     startBody:
       "A gravação começa quando uma verificação agendada encontra a stream disponível. Ela é capturada a partir desse momento, não da parte transmitida antes da detecção.",
@@ -141,7 +141,7 @@ export const portugueseBrazil: Translation = {
     slots: "vagas",
     windowsStartup: "Inicialização do Windows",
     startWithWindows: "Iniciar com o Windows",
-    startWithWindowsDescription: "Inicie o Live Downloader ao entrar no Windows.",
+    startWithWindowsDescription: "Inicie o SimpleStreamRec ao entrar no Windows.",
     twitch: "Conexão com a Twitch",
     twitchDescription:
       "Opcional. Conecte a Twitch para buscar as fotos de perfil dos canais ao adicionar streams da Twitch. A gravação funciona sem essa conexão.",
@@ -164,7 +164,7 @@ export const portugueseBrazil: Translation = {
   },
   dialog: {
     title: "Adicionar stream",
-    description: "O Live Downloader validará a URL antes de monitorá-la.",
+    description: "O SimpleStreamRec validará a URL antes de monitorá-la.",
     editTitle: "Editar stream",
     editDescription: "Atualize o nome ou a URL da stream sem perder o histórico de gravações.",
     close: "Fechar",
@@ -244,17 +244,17 @@ export const portugueseBrazil: Translation = {
     lastRecording: "Última gravação",
   },
   release: {
-    available: (version) => "O Live Downloader " + version + " está disponível",
+    available: (version) => "O SimpleStreamRec " + version + " está disponível",
     description: "Baixe o instalador mais recente no GitHub Releases quando estiver pronto.",
     viewRelease: "Ver lançamento",
     dismiss: "Fechar aviso de atualização",
     installableDescription:
-      "Atualize agora para baixar e instalar. O Live Downloader reinicia quando a atualização terminar.",
+      "Atualize agora para baixar e instalar. O SimpleStreamRec reinicia quando a atualização terminar.",
     updateNow: "Atualizar agora",
     updating: "Atualizando…",
     downloading: (percent) =>
       percent === null ? "Baixando a atualização…" : `Baixando a atualização… ${percent}%`,
-    installing: "Instalando a atualização. O Live Downloader será reiniciado em instantes.",
+    installing: "Instalando a atualização. O SimpleStreamRec será reiniciado em instantes.",
     failed: (message) => `Não foi possível instalar a atualização: ${message}`,
   },
   toast: {
@@ -358,7 +358,7 @@ export const portugueseBrazil: Translation = {
       "Nenhum config.json legado foi encontrado na pasta atual ou na pasta superior.",
     "In-app updates are not available in this build.":
       "As atualizações pelo aplicativo não estão disponíveis nesta versão.",
-    "Live Downloader is already up to date.": "O Live Downloader já está atualizado.",
+    "SimpleStreamRec is already up to date.": "O SimpleStreamRec já está atualizado.",
     "Twitch is not connected.": "A Twitch não está conectada.",
   },
   runtimePrefixes: {

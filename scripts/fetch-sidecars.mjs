@@ -12,7 +12,7 @@ const manifest = JSON.parse(
   await readFile(path.join(projectRoot, "tools", "sidecars.json"), "utf8"),
 );
 const outputDirectory = path.join(projectRoot, "src-tauri", "binaries");
-const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "live-downloader-sidecars-"));
+const temporaryDirectory = await mkdtemp(path.join(tmpdir(), "simple-stream-rec-sidecars-"));
 
 async function download(url, destination) {
   const response = await fetch(url, { redirect: "follow" });

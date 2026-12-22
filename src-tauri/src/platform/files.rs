@@ -124,7 +124,7 @@ mod tests {
     impl TemporaryDirectory {
         fn new() -> Self {
             let path = std::env::temp_dir()
-                .join(format!("live-downloader-files-{}", uuid::Uuid::new_v4()));
+                .join(format!("simple-stream-rec-files-{}", uuid::Uuid::new_v4()));
             std::fs::create_dir_all(&path).expect("temporary directory");
             Self(path)
         }

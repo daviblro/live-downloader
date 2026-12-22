@@ -6,6 +6,7 @@ use url::Url;
 
 use crate::domain::TargetMetadata;
 
+// The app's original name: changing it would disconnect existing accounts.
 const CREDENTIAL_SERVICE: &str = "Live Downloader";
 const CREDENTIAL_USER: &str = "twitch-oauth";
 const DEVICE_URL: &str = "https://id.twitch.tv/oauth2/device";

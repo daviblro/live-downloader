@@ -32,10 +32,10 @@ export const english: Translation = {
     servicePaused: "Service paused",
     authorisedOnly: "Authorised streams only",
     notScheduled: "Not scheduled",
-    starting: "Starting Live Downloader…",
+    starting: "Starting SimpleStreamRec…",
     noRecordingsRunning: "No recordings right now. One starts when a watched source goes live.",
     noRecordingsPaused: "Monitoring is paused. Resume it to record when a source goes live.",
-    startFailedTitle: "Live Downloader could not load your data",
+    startFailedTitle: "SimpleStreamRec could not load your data",
     startFailedBody:
       "Your watch list and recordings were not changed. Try again, or restart the app if this keeps happening.",
     retry: "Try again",
@@ -108,7 +108,7 @@ export const english: Translation = {
     openIssue: "Open an issue",
     youtubeTitle: "Does it support YouTube livestreams?",
     youtubeBody:
-      "Yes. Add an authorised YouTube livestream or channel /live URL and Live Downloader will monitor it just like any other supported stream.",
+      "Yes. Add an authorised YouTube livestream or channel /live URL and SimpleStreamRec will monitor it just like any other supported stream.",
     startTitle: "When does recording begin?",
     startBody:
       "Recording starts when a scheduled check finds the stream available. It captures from that point onward, not the portion broadcast before detection.",
@@ -138,7 +138,7 @@ export const english: Translation = {
     slots: "slots",
     windowsStartup: "Windows startup",
     startWithWindows: "Start with Windows",
-    startWithWindowsDescription: "Launch Live Downloader when you sign in.",
+    startWithWindowsDescription: "Launch SimpleStreamRec when you sign in.",
     twitch: "Twitch connection",
     twitchDescription:
       "Optional. Connect Twitch to fetch channel profile pictures when you add Twitch streams. Recording works without it.",
@@ -161,7 +161,7 @@ export const english: Translation = {
   },
   dialog: {
     title: "Add stream",
-    description: "Live Downloader will validate the URL before it is watched.",
+    description: "SimpleStreamRec will validate the URL before it is watched.",
     editTitle: "Edit stream",
     editDescription: "Update the stream name or URL without losing its recording history.",
     close: "Close",
@@ -238,17 +238,17 @@ export const english: Translation = {
     lastRecording: "Last recording",
   },
   release: {
-    available: (version) => `Live Downloader ${version} is available`,
+    available: (version) => `SimpleStreamRec ${version} is available`,
     description: "Download the latest installer from GitHub Releases when you are ready.",
     viewRelease: "View release",
     dismiss: "Dismiss update notice",
     installableDescription:
-      "Update now to download and install it. Live Downloader restarts when the update finishes.",
+      "Update now to download and install it. SimpleStreamRec restarts when the update finishes.",
     updateNow: "Update now",
     updating: "Updating…",
     downloading: (percent) =>
       percent === null ? "Downloading the update…" : `Downloading the update… ${percent}%`,
-    installing: "Installing the update. Live Downloader will restart shortly.",
+    installing: "Installing the update. SimpleStreamRec will restart shortly.",
     failed: (message) => `The update could not be installed: ${message}`,
   },
   toast: {

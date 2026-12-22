@@ -107,7 +107,7 @@ fn default_locale() -> Locale {
 impl Default for AppSettings {
     fn default() -> Self {
         let download_directory = directories::UserDirs::new()
-            .and_then(|dirs| dirs.download_dir().map(|path| path.join("Live Downloader")))
+            .and_then(|dirs| dirs.download_dir().map(|path| path.join("SimpleStreamRec")))
             .unwrap_or_else(|| std::path::PathBuf::from("downloads"));
 
         Self {

@@ -7,7 +7,7 @@ export const demoPayload: BootstrapPayload = {
   settings: {
     locale: "en",
     theme: "dark",
-    downloadDirectory: "D:\\LiveDownloader\\Recordings",
+    downloadDirectory: "D:\\SimpleStreamRec\\Recordings",
     probeIntervalSeconds: 300,
     maxConcurrentRecordings: 3,
     startWithWindows: false,
@@ -166,7 +166,7 @@ export const demoPayload: BootstrapPayload = {
       state: "Completed",
       startedAt: at(-1500),
       finishedAt: at(-1440),
-      outputPath: "D:\\LiveDownloader\\Recordings\\RetroRumble_20260708.mp4",
+      outputPath: "D:\\SimpleStreamRec\\Recordings\\RetroRumble_20260708.mp4",
       fileExists: false,
       fileSizeBytes: null,
       message: "Recording completed",

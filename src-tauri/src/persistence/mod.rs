@@ -569,7 +569,7 @@ mod tests {
     #[test]
     fn remembers_markers_without_touching_the_settings() {
         let path = std::env::temp_dir().join(format!(
-            "live-downloader-marker-{}.db",
+            "simple-stream-rec-marker-{}.db",
             uuid::Uuid::new_v4()
         ));
         let database = Database::open(&path).expect("database should open");
@@ -596,7 +596,7 @@ mod tests {
     #[test]
     fn creates_and_reopens_latest_schema() {
         let path = std::env::temp_dir().join(format!(
-            "live-downloader-migration-{}.db",
+            "simple-stream-rec-migration-{}.db",
             uuid::Uuid::new_v4()
         ));
         let database = Database::open(&path).expect("brand-new database should migrate");
@@ -617,7 +617,7 @@ mod tests {
     #[test]
     fn upgrades_v1_database_without_losing_targets() {
         let path =
-            std::env::temp_dir().join(format!("live-downloader-v1-{}.db", uuid::Uuid::new_v4()));
+            std::env::temp_dir().join(format!("simple-stream-rec-v1-{}.db", uuid::Uuid::new_v4()));
         let connection = rusqlite::Connection::open(&path).expect("legacy database should open");
         connection.execute_batch(
             "CREATE TABLE settings (key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL, updated_at TEXT NOT NULL);
@@ -653,7 +653,7 @@ mod tests {
     #[test]
     fn rolls_back_failed_migration() {
         let path = std::env::temp_dir().join(format!(
-            "live-downloader-broken-{}.db",
+            "simple-stream-rec-broken-{}.db",
             uuid::Uuid::new_v4()
         ));
         let connection = rusqlite::Connection::open(&path).expect("database should open");
@@ -683,7 +683,7 @@ mod tests {
     #[test]
     fn soft_delete_preserves_history_and_readding_restores_target() {
         let path = std::env::temp_dir().join(format!(
-            "live-downloader-soft-delete-{}.db",
+            "simple-stream-rec-soft-delete-{}.db",
             uuid::Uuid::new_v4()
         ));
         let database = Database::open(&path).expect("database should open");
@@ -727,7 +727,7 @@ mod tests {
     #[test]
     fn update_target_persists_provider_metadata() {
         let path = std::env::temp_dir().join(format!(
-            "live-downloader-target-metadata-{}.db",
+            "simple-stream-rec-target-metadata-{}.db",
             uuid::Uuid::new_v4()
         ));
         let database = Database::open(&path).expect("database should open");
@@ -757,7 +757,7 @@ mod tests {
     #[test]
     fn recovers_jobs_interrupted_by_an_abnormal_shutdown() {
         let path = std::env::temp_dir().join(format!(
-            "live-downloader-recovery-{}.db",
+            "simple-stream-rec-recovery-{}.db",
             uuid::Uuid::new_v4()
         ));
         let database = Database::open(&path).expect("database should open");
@@ -804,8 +804,10 @@ mod tests {
 
     #[test]
     fn persists_targets_settings_and_job_lifecycle() {
-        let path =
-            std::env::temp_dir().join(format!("live-downloader-test-{}.db", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!(
+            "simple-stream-rec-test-{}.db",
+            uuid::Uuid::new_v4()
+        ));
         let database = Database::open(&path).expect("database should open");
 
         let mut settings = database
@@ -893,8 +895,10 @@ mod tests {
 
     #[test]
     fn defaults_locale_for_existing_settings_without_one() {
-        let path =
-            std::env::temp_dir().join(format!("live-downloader-test-{}.db", uuid::Uuid::new_v4()));
+        let path = std::env::temp_dir().join(format!(
+            "simple-stream-rec-test-{}.db",
+            uuid::Uuid::new_v4()
+        ));
         let database = Database::open(&path).expect("database should open");
         let mut legacy_settings = serde_json::to_value(crate::domain::AppSettings::default())
             .expect("default settings should serialize");

@@ -26,7 +26,7 @@ export function useAppData() {
     if (!isDesktop || !previous || !next.settings.notificationsEnabled) return;
     const messages = recordingNotifications(previous, next, translations[next.settings.locale]);
     for (const message of messages)
-      void api.notify("Live Downloader", message).catch(() => undefined);
+      void api.notify("SimpleStreamRec", message).catch(() => undefined);
   }, []);
 
   const refresh = useCallback(async () => {
