@@ -64,8 +64,9 @@ foreach ($oldName in "Live Downloader", "DB Live Downloader") {
     (Test-Path "$programs\SimpleStreamRec.lnk") -and -not (Test-Path "$programs\$oldName.lnk"))
   Assert "user data is kept" (Test-Path $marker)
 
+  # The first start on a fresh machine can take more than 30 seconds.
   $process = Start-Process $app "--background" -PassThru
-  for ($i = 0; $i -lt 30 -and (Get-Item $run).GetValue($oldName); $i++) { Start-Sleep 1 }
+  for ($i = 0; $i -lt 90 -and (Get-Item $run).GetValue($oldName); $i++) { Start-Sleep 1 }
   Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
   Assert "the startup entry is renamed" (
     (Get-Item $run).GetValue("SimpleStreamRec") -and -not (Get-Item $run).GetValue($oldName))
