@@ -31,21 +31,66 @@ function State($id) {
   Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" | ForEach-Object { Write-Host "child: $($_.CommandLine)" }
   (Get-Process -Id $id).Threads | ForEach-Object { Write-Host "thread $($_.Id) $($_.ThreadState) $($_.WaitReason) cpu $($_.TotalProcessorTime)" }
 }
-function Test-Installer($label, $exe, $arguments) {
-  Write-Host "=== $label $(Get-Date -Format HH:mm:ss)"
-  $p = Start-Process $exe $arguments -PassThru
-  if ($p.WaitForExit(45000)) { Write-Host "finished, exit $($p.ExitCode), $(Get-Date -Format HH:mm:ss)" }
-  else { Write-Host "HUNG"; State $p.Id; Stop-Process -Id $p.Id -Force }
-}
-gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
-$old = (Get-Item old-release/*.exe).FullName; $new = (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe).FullName
-Get-Item HKCU:\Software\Microsoft\Windows\CurrentVersion\Run | Out-Host
 Write-Host "PATH-like env: TEMP=$env:TEMP"
-Test-Installer "1.5.0 silent" $old "/S"
-Test-Installer "1.5.0 passive" $old "/P /UPDATE"
-Test-Installer "1.6.0 passive over 1.5.0" $new "/P /UPDATE"
-Copy-Item $new "$env:TEMP\copy-setup.exe"
-Test-Installer "1.6.0 passive from TEMP" "$env:TEMP\copy-setup.exe" "/P /UPDATE"
-Get-Process vctip, mspdbsrv, cargo, node -ErrorAction SilentlyContinue | Stop-Process -Force
-Test-Installer "1.6.0 passive after stopping build tools" $new "/P /UPDATE"
-exit 0
+Write-Host "Run key exists: $(Test-Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Run)"
+$ErrorActionPreference = "Stop"
+
+# The original check, unchanged except for reporting a stuck installer.
+$uninstall = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall"
+$vendor = "HKCU:\Software\livedownloader"
+$run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"
+$programs = [Environment]::GetFolderPath("Programs")
+$folder = "$env:LOCALAPPDATA\Live Downloader"
+$app = "$folder\live-downloader.exe"
+$marker = "$folder\Live Downloader\data\marker.txt"
+function Install($installer, $arguments) {
+  $process = Start-Process $installer $arguments -PassThru
+  if (-not $process.WaitForExit(60000)) { Write-Host "HUNG $(Get-Date -Format HH:mm:ss)"; State $process.Id; Start-Sleep 20; State $process.Id; throw "$installer did not finish." }
+  if ($process.ExitCode -ne 0) { throw "$installer failed: $($process.ExitCode)" }
+}
+function Assert($what, $condition) {
+  if (-not $condition) { throw "Failed: $what" }
+  Write-Host "ok: $what"
+}
+
+gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
+$oldInstaller = (Get-Item old-release/*-setup.exe).FullName
+$newInstaller = (Get-Item src-tauri/target/release/bundle/nsis/SimpleStreamRec_*_x64-setup.exe).FullName
+
+foreach ($oldName in "Live Downloader", "DB Live Downloader") {
+  Write-Host "Upgrading from $oldName"
+  Install $oldInstaller "/S"
+  if ($oldName -ne "Live Downloader") {
+    # No release has this name, so give the installed app its entries.
+    Rename-Item "$uninstall\Live Downloader" $oldName
+    Rename-Item "$vendor\Live Downloader" $oldName
+    Rename-Item "$programs\Live Downloader.lnk" "$oldName.lnk"
+  }
+  Assert "the old version is installed" (Test-Path "$uninstall\$oldName")
+  New-Item -ItemType Directory (Split-Path $marker) -Force | Out-Null
+  Set-Content $marker "keep"
+  Set-ItemProperty $run $oldName "$app --background"
+
+  # The flags used by the in-app updater, without restarting the app.
+  Install $newInstaller "/P /UPDATE"
+  $entry = Get-ItemProperty "$uninstall\SimpleStreamRec"
+  Assert "the update stays in the same folder" ($entry.InstallLocation -eq "`"$folder`"")
+  Assert "no second folder is left" (-not (Test-Path "$env:LOCALAPPDATA\SimpleStreamRec"))
+  Assert "the old entry is gone" (-not (Test-Path "$uninstall\$oldName"))
+  Assert "the Start menu shortcut is renamed" (
+    (Test-Path "$programs\SimpleStreamRec.lnk") -and
+    -not (Test-Path "$programs\$oldName.lnk"))
+  Assert "user data is kept" (Test-Path $marker)
+
+  $process = Start-Process $app "--background" -PassThru
+  for ($i = 0; $i -lt 30 -and (Get-Item $run).GetValue($oldName); $i++) { Start-Sleep 1 }
+  Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+  Assert "the startup entry is renamed" (
+    (Get-Item $run).GetValue("SimpleStreamRec") -and
+    -not (Get-Item $run).GetValue($oldName))
+
+  Install "$folder\uninstall.exe" "/S _?=$folder"
+  Assert "uninstalling removes the app" (
+    -not (Test-Path "$uninstall\SimpleStreamRec") -and -not (Test-Path $app))
+  Assert "uninstalling keeps user data" (Test-Path $marker)
+}

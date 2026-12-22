@@ -80,6 +80,13 @@ jobs:
       - name: Build NSIS installer
         run: pnpm exec tauri build --bundles nsis
 
+      - name: Diagnose the installer (temporary)
+        continue-on-error: true
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ./.github/scripts/diagnose.ps1
+
       - name: Upload installer
         uses: actions/upload-artifact@v7
         with:
@@ -87,12 +94,6 @@ jobs:
           path: src-tauri/target/release/bundle/nsis/*-setup.exe
           if-no-files-found: error
           retention-days: 7
-
-      - name: Diagnose the installer (temporary)
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: ./.github/scripts/diagnose.ps1
 
       - uses: actions/upload-artifact@v7
         with:
