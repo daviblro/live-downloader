@@ -31,11 +31,42 @@ function State($id) {
   Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" | ForEach-Object { Write-Host "child: $($_.CommandLine)" }
   (Get-Process -Id $id).Threads | ForEach-Object { Write-Host "thread $($_.Id) $($_.ThreadState) $($_.WaitReason) cpu $($_.TotalProcessorTime)" }
 }
-Get-CimInstance Win32_Process -Filter "Name like '%setup%' or Name like '%uninst%' or Name like 'live-down%'" | ForEach-Object { Write-Host "process $($_.ProcessId) $($_.CommandLine)" }
-$cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x86\cdb.exe"
-foreach ($p in Get-Process *setup*) {
-  Write-Host "=== stuck: $($p.ProcessName) started $($p.StartTime.ToString('HH:mm:ss')) cpu $($p.CPU) responding $($p.Responding)"
+$attempt = [int]$args[0]
+$cdb = "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x86\cdb.exe", "${env:ProgramFiles(x86)}\Windows Kits\10\Debuggers\x64\cdb.exe"
+function Inspect($p) {
+  Write-Host "responding $($p.Responding) cpu $($p.CPU)"
   State $p.Id
-  if (Test-Path $cdb) { & $cdb -p $p.Id -c "~*k 40; qd" 2>&1 | Out-String | Write-Host } else { Write-Host "no cdb" }
+  $tool = $cdb[[int]($p.ProcessName -like "live-*")]
+  if (Test-Path $tool) { & $tool -p $p.Id -c "~*k 30; qd" 2>&1 | Out-String | Write-Host } else { Write-Host "no cdb" }
 }
+$results = [Collections.Generic.List[string]]::new()
+function Test-Installer($label, $exe, $arguments) {
+  $t = Get-Date; $p = Start-Process $exe $arguments -PassThru
+  $ok = $p.WaitForExit(60000)
+  $s = [int]((Get-Date) - $t).TotalSeconds
+  $results.Add("RESULT $label $(if ($ok) { "ok exit $($p.ExitCode)" } else { "HUNG" }) ${s}s"); Write-Host $results[-1]
+  if (-not $ok) { Inspect $p; $late = $p.WaitForExit(60000); Write-Host "RESULT $label finished after another minute: $late"; if (-not $late) { Stop-Process -Id $p.Id -Force } }
+}
+gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
+$old = (Get-Item old-release/*.exe).FullName; $new = (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe).FullName
+$run = "HKCU:\Software\Microsoft\Windows\CurrentVersion\Run"; $folder = "$env:LOCALAPPDATA\Live Downloader"; $app = "$folder\live-downloader.exe"
+if (-not (Test-Path $run)) { New-Item $run | Out-Null }
+function Test-App($label, $name) {
+  $t = Get-Date; $p = Start-Process $app "--background" -PassThru
+  for ($i = 0; $i -lt 60 -and -not $p.HasExited -and (Get-Item $run).GetValue($name) ; $i++) { Start-Sleep 1 }
+  $left = (Get-Item $run).GetValue($name); $s = [int]((Get-Date) - $t).TotalSeconds
+  $results.Add("RESULT $label $(if ($left) { "NOT RENAMED exited=$($p.HasExited) code=$($p.ExitCode)" } else { "ok" }) ${s}s"); Write-Host $results[-1]
+  if ($left -and -not $p.HasExited) { Inspect $p }
+  Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+}
+for ($n = 1; $n -le 6; $n++) {
+  Write-Host "=== round $n $(Get-Date -Format HH:mm:ss)"
+  Test-Installer "old-silent" $old "/S"
+  if ($attempt % 2 -or $n -gt 1) { Test-Installer "old-passive" $old "/P /UPDATE" }
+  Set-ItemProperty $run "Live Downloader" "$app --background"
+  Test-Installer "new-passive" $new "/P /UPDATE"
+  Test-App "new-app" "Live Downloader"
+  Test-Installer "uninstall" "$folder\uninstall.exe" "/S _?=$folder"
+}
+Write-Host "=== summary"; $results | Group-Object { ($_ -replace ' \d+s$', '') } | ForEach-Object { Write-Host "SUMMARY $($_.Count) x $($_.Name)" }
 exit 0
