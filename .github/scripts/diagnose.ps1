@@ -31,7 +31,7 @@ function State($id) {
   Get-CimInstance Win32_Process -Filter "ParentProcessId=$id" | ForEach-Object { Write-Host "child: $($_.CommandLine)" }
   (Get-Process -Id $id).Threads | ForEach-Object { Write-Host "thread $($_.Id) $($_.ThreadState) $($_.WaitReason) cpu $($_.TotalProcessorTime)" }
 }
-function Try($label, $exe, $arguments) {
+function Test-Installer($label, $exe, $arguments) {
   Write-Host "=== $label $(Get-Date -Format HH:mm:ss)"
   $p = Start-Process $exe $arguments -PassThru
   if ($p.WaitForExit(45000)) { Write-Host "finished, exit $($p.ExitCode), $(Get-Date -Format HH:mm:ss)" }
@@ -41,11 +41,11 @@ gh release download v1.5.0 --pattern "*-setup.exe" --dir old-release
 $old = (Get-Item old-release/*.exe).FullName; $new = (Get-Item src-tauri/target/release/bundle/nsis/*-setup.exe).FullName
 Get-Item HKCU:\Software\Microsoft\Windows\CurrentVersion\Run | Out-Host
 Write-Host "PATH-like env: TEMP=$env:TEMP"
-Try "1.5.0 silent" $old "/S"
-Try "1.5.0 passive" $old "/P /UPDATE"
-Try "1.6.0 passive over 1.5.0" $new "/P /UPDATE"
+Test-Installer "1.5.0 silent" $old "/S"
+Test-Installer "1.5.0 passive" $old "/P /UPDATE"
+Test-Installer "1.6.0 passive over 1.5.0" $new "/P /UPDATE"
 Copy-Item $new "$env:TEMP\copy-setup.exe"
-Try "1.6.0 passive from TEMP" "$env:TEMP\copy-setup.exe" "/P /UPDATE"
+Test-Installer "1.6.0 passive from TEMP" "$env:TEMP\copy-setup.exe" "/P /UPDATE"
 Get-Process vctip, mspdbsrv, cargo, node -ErrorAction SilentlyContinue | Stop-Process -Force
-Try "1.6.0 passive after stopping build tools" $new "/P /UPDATE"
+Test-Installer "1.6.0 passive after stopping build tools" $new "/P /UPDATE"
 exit 0
